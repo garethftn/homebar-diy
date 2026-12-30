@@ -1,6 +1,6 @@
 # Issues v1.0
 
-所有任务为规划，尚未创建 GitHub Issue。按依赖进入 Ready；不得跨 Milestone 跳过验收。
+46 个规划任务已在 GitHub 创建；实际编号见 [GitHub records](GITHUB_ISSUES.md)。所有后续任务仍为规划，未开始业务开发。按依赖进入 Ready；不得跨 Milestone 跳过验收。
 
 | ID | 任务 | Milestone | 前置 |
 |---|---|---|---|
