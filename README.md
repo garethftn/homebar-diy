@@ -4,7 +4,7 @@
 
 **Homebar67** 是项目发起人的私人酒吧实例；Homebar DIY 是通用项目。两者不共享私人数据与凭证。
 
-**状态 / Status:** Engineering Specification v1.0（2026-12-30）；M0 尚未执行。此包仅包含工程文档和模板，不是可运行的网站。
+**状态 / Status:** Engineering Specification v1.0（2026-12-30）；M0 工程基座初始化中；当前为可构建的空白占位工程，无业务功能，无后端连接。 / M0 scaffold only; no business features or backend connections.
 
 ## Start here / 从这里开始
 
@@ -31,7 +31,17 @@
 Target: GitHub Pages + Supabase Free. Each deployer provisions their own Supabase project and GitHub OAuth app. GitHub Pages is static; database and authorization run in Supabase. No paid upgrade without approval. See [bilingual deployment](docs/deployment/DEPLOYMENT.md) and [independent hosting](docs/deployment/SELF_HOSTING.md).
 
 ## Development / 开发
-Read [AGENTS.md](AGENTS.md) before implementation. Use milestone review gates and focused PRs. M0 creates runnable scaffold and first placeholder deployment; this package deliberately contains no app code, migration SQL, dependencies or active deployment workflows.
+Read [AGENTS.md](AGENTS.md) before implementation. Use milestone review gates and focused PRs. M0 provides only a React/Vite/TypeScript placeholder, validation and CI/Pages workflows. No business code or database migrations. Use Node 24.24.0 and npm 11.21.3 (see .nvmrc), then run:
+
+```bash
+npm ci --ignore-scripts
+npm run check
+npm run audit:repo
+npm run audit:artifact
+npm run dev
+```
+
+中文：安装锁定依赖，运行检查、构建与公开内容扫描。开发地址为仓库子路径 `/homebar-diy/`；目前仅显示初始化提示。部署状态见 [M0 evidence](docs/planning/M0_STATUS.md).
 
 ## License / 许可
-Code: MIT (see [LICENSE](LICENSE)). Art and recipe data: separately reviewed; see [LICENSE-ASSETS.md](LICENSE-ASSETS.md), [LICENSE-DATA.md](LICENSE-DATA.md), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). No license claim for third-party images, trademarks or private photos. Project owner must confirm copyright attribution before public publication.
+Code: MIT (see [LICENSE](LICENSE)). Art and recipe data: separately reviewed; see [LICENSE-ASSETS.md](LICENSE-ASSETS.md), [LICENSE-DATA.md](LICENSE-DATA.md), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). No license claim for third-party images, trademarks or private photos. Copyright attribution confirmed: Homebar DIY contributors.

@@ -19,3 +19,6 @@ User selected: prioritize mature external Skills, plus thin project-specific wra
 6. For pixel art and cocktail content where no verified high-quality specific external skill found, use project adapter and cited art/recipe standards; do not make unsupported claim of human-quality universal skill.
 
 Project wrappers in .agents/skills are usable instruction files for this repository. No third-party code or data in this starter pack.
+
+## M0 review update (2026-12-30)
+Detailed pinned sources, license evidence, risks, and dispositions: [M0 audit](M0_SKILL_AUDIT.md). No external Skill installed or run; owner specified audit only.

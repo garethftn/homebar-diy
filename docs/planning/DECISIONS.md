@@ -29,3 +29,8 @@ Baseline date: 2026-12-30. Confirmed unless noted. Versions refer to documentati
 - **Retention mechanics**: 180 days is confirmed; use terminal orders after close, no active order purging. Confirm export/automatic cleanup schedule and privacy notice before production.
 - **Security**: shared invite can be forwarded; no guaranteed physical presence when check-in off. Proposed caps, rotation and thresholds are defaults not guarantees.
 - **Environment/owner**: GitHub account name/ownership, canonical admin account IDs, Supabase region and actual credentials not supplied; no assumptions or real endpoints in package.
+
+## M0 owner confirmation (2026-12-30)
+- Public repository creation authorized, MIT attribution confirmed as Homebar DIY contributors.
+- M0 is limited to engineering scaffold, Skill audit, planning metadata and blank Pages deployment. No business functionality.
+- Generic placeholder brand: Homebar DIY; no private instance connection. External Skills audit only; installation needs a separate scope decision.
