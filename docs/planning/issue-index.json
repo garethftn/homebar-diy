@@ -1,0 +1,771 @@
+[
+  {
+    "id": "HB-001",
+    "title": "建立仓库与许可证",
+    "milestone": "M0",
+    "labels": [
+      "milestone:m0",
+      "priority:P0",
+      "needs-owner"
+    ],
+    "dependencies": [],
+    "owner_input": "GitHub owner 与版权署名",
+    "scope": "建立 public homebar-diy、许可边界",
+    "acceptance": "公开内容和授权审查通过"
+  },
+  {
+    "id": "HB-002",
+    "title": "归档已确认规范",
+    "milestone": "M0",
+    "labels": [
+      "milestone:m0",
+      "priority:P0",
+      "needs-owner"
+    ],
+    "dependencies": [
+      "HB-001"
+    ],
+    "owner_input": "审阅本包",
+    "scope": "归档 PRD、设计、架构、数据/API 和验收",
+    "acceptance": "版本和冲突可追踪"
+  },
+  {
+    "id": "HB-003",
+    "title": "建立 AGENTS 与项目 Skills",
+    "milestone": "M0",
+    "labels": [
+      "milestone:m0",
+      "priority:P0",
+      "ready-after-deps"
+    ],
+    "dependencies": [
+      "HB-002"
+    ],
+    "owner_input": "无",
+    "scope": "项目适配 Skills、外部来源登记",
+    "acceptance": "Skill 有触发条件和退出门槛"
+  },
+  {
+    "id": "HB-004",
+    "title": "审核外部 Skills 与开源项目",
+    "milestone": "M0",
+    "labels": [
+      "milestone:m0",
+      "priority:P0",
+      "needs-owner"
+    ],
+    "dependencies": [
+      "HB-003"
+    ],
+    "owner_input": "确认安装范围",
+    "scope": "核对 commit、许可证、依赖、脚本和权限",
+    "acceptance": "未审查内容不执行"
+  },
+  {
+    "id": "HB-005",
+    "title": "初始化 React/Vite/TS 工程",
+    "milestone": "M0",
+    "labels": [
+      "milestone:m0",
+      "priority:P0",
+      "ready-after-deps"
+    ],
+    "dependencies": [
+      "HB-001",
+      "HB-002"
+    ],
+    "owner_input": "无",
+    "scope": "空白外壳、依赖锁定、类型检查",
+    "acceptance": "npm ci、lint、typecheck、build 成功"
+  },
+  {
+    "id": "HB-006",
+    "title": "配置 CI 与 GitHub Pages",
+    "milestone": "M0",
+    "labels": [
+      "milestone:m0",
+      "priority:P0",
+      "needs-owner"
+    ],
+    "dependencies": [
+      "HB-005"
+    ],
+    "owner_input": "GitHub 设置权限",
+    "scope": "PR 检查、main 部署、路径及回滚",
+    "acceptance": "空白占位页成功访问，日志无密钥"
+  },
+  {
+    "id": "HB-007",
+    "title": "原创吧台场景黄金样本",
+    "milestone": "M1",
+    "labels": [
+      "milestone:m1",
+      "priority:P1",
+      "needs-owner"
+    ],
+    "dependencies": [
+      "HB-006"
+    ],
+    "owner_input": "确认构图及色调",
+    "scope": "第一人称地下复古小吧；琥珀暖光与蓝灰雨夜",
+    "acceptance": "高精细像素风，手机物品可辨"
+  },
+  {
+    "id": "HB-008",
+    "title": "真实酒瓶黄金样本",
+    "milestone": "M1",
+    "labels": [
+      "milestone:m1",
+      "priority:P1",
+      "needs-owner"
+    ],
+    "dependencies": [
+      "HB-007"
+    ],
+    "owner_input": "实物照片、公开范围",
+    "scope": "三至五个不同实际酒瓶统一像素素材",
+    "acceptance": "轮廓比例颜色可辨，无未授权公开素材"
+  },
+  {
+    "id": "HB-009",
+    "title": "原创仿生酒保与场景道具",
+    "milestone": "M1",
+    "labels": [
+      "milestone:m1",
+      "priority:P1",
+      "needs-owner"
+    ],
+    "dependencies": [
+      "HB-007"
+    ],
+    "owner_input": "审阅原创角色",
+    "scope": "头像、对话、雪克杯、菜单、唱片机和笔记本",
+    "acceptance": "道具可辨，唱片机不自动播放"
+  },
+  {
+    "id": "HB-010",
+    "title": "Design Tokens 与组件规范",
+    "milestone": "M1",
+    "labels": [
+      "milestone:m1",
+      "priority:P1",
+      "needs-owner"
+    ],
+    "dependencies": [
+      "HB-007"
+    ],
+    "owner_input": "选定样本和字体许可",
+    "scope": "颜色、字体、间距、状态、触控",
+    "acceptance": "对比度、焦点和双语长度通过"
+  },
+  {
+    "id": "HB-011",
+    "title": "移动端关键页面原型",
+    "milestone": "M1",
+    "labels": [
+      "milestone:m1",
+      "priority:P1",
+      "needs-owner"
+    ],
+    "dependencies": [
+      "HB-009",
+      "HB-010"
+    ],
+    "owner_input": "确认流程和视觉",
+    "scope": "吧台、库存、酒单、推荐、DIY、预点单、管理",
+    "acceptance": "320–430px 原型和错误/空态可操作"
+  },
+  {
+    "id": "HB-012",
+    "title": "素材登记与授权",
+    "milestone": "M1",
+    "labels": [
+      "milestone:m1",
+      "priority:P1",
+      "needs-owner"
+    ],
+    "dependencies": [
+      "HB-008",
+      "HB-009",
+      "HB-011"
+    ],
+    "owner_input": "批准素材复用范围",
+    "scope": "素材清单、源文件、尺寸、许可证、私有资产路由",
+    "acceptance": "资产来源可追踪，私有素材不进入公开仓库"
+  },
+  {
+    "id": "HB-013",
+    "title": "数据库迁移与通用种子",
+    "milestone": "M2",
+    "labels": [
+      "milestone:m2",
+      "priority:P0",
+      "needs-owner"
+    ],
+    "dependencies": [
+      "HB-006"
+    ],
+    "owner_input": "新 Supabase 项目/区域",
+    "scope": "关系、约束、版本和测试数据",
+    "acceptance": "迁移可重放，外键和唯一约束通过"
+  },
+  {
+    "id": "HB-014",
+    "title": "RLS 与 RPC 最小权限",
+    "milestone": "M2",
+    "labels": [
+      "milestone:m2",
+      "priority:P0",
+      "ready-after-deps"
+    ],
+    "dependencies": [
+      "HB-013"
+    ],
+    "owner_input": "无",
+    "scope": "按角色表级和行级访问；公开投影与服务端事务",
+    "acceptance": "负向 pgTAP 测试无越权，匿名非管理员"
+  },
+  {
+    "id": "HB-015",
+    "title": "匿名访客身份",
+    "milestone": "M2",
+    "labels": [
+      "milestone:m2",
+      "priority:P0",
+      "ready-after-deps"
+    ],
+    "dependencies": [
+      "HB-014"
+    ],
+    "owner_input": "无",
+    "scope": "随机昵称/头像、编辑、长期本浏览器保留",
+    "acceptance": "同一浏览器身份稳定，清除后身份新建"
+  },
+  {
+    "id": "HB-016",
+    "title": "GitHub OAuth 与白名单",
+    "milestone": "M2",
+    "labels": [
+      "milestone:m2",
+      "priority:P0",
+      "needs-owner"
+    ],
+    "dependencies": [
+      "HB-014"
+    ],
+    "owner_input": "GitHub 身份及 OAuth 配置",
+    "scope": "PKCE、允许名单、拒绝未列 GitHub 用户",
+    "acceptance": "未列账号不可读写，禁止首位管理员规则"
+  },
+  {
+    "id": "HB-017",
+    "title": "库存数据与后台更新",
+    "milestone": "M2",
+    "labels": [
+      "milestone:m2",
+      "priority:P0",
+      "needs-owner"
+    ],
+    "dependencies": [
+      "HB-014",
+      "HB-016"
+    ],
+    "owner_input": "输入库存模板",
+    "scope": "三状态、原料与商品分离、管理更新",
+    "acceptance": "更新后公开库存读到新状态，无自动消耗"
+  },
+  {
+    "id": "HB-018",
+    "title": "配方及版本管理",
+    "milestone": "M2",
+    "labels": [
+      "milestone:m2",
+      "priority:P0",
+      "needs-owner"
+    ],
+    "dependencies": [
+      "HB-017"
+    ],
+    "owner_input": "初始实际库存与配方来源",
+    "scope": "经典/简易/无酒精、审稿、发布、快照",
+    "acceptance": "未发布版本仅管理可见，旧订单保留快照"
+  },
+  {
+    "id": "HB-019",
+    "title": "替代规则与可制作性",
+    "milestone": "M2",
+    "labels": [
+      "milestone:m2",
+      "priority:P0",
+      "needs-owner"
+    ],
+    "dependencies": [
+      "HB-018"
+    ],
+    "owner_input": "确认首批规则",
+    "scope": "必需/可选原料、兼容替代、风味提示",
+    "acceptance": "缺货和替代判定一致"
+  },
+  {
+    "id": "HB-020",
+    "title": "品牌配置与素材访问",
+    "milestone": "M2",
+    "labels": [
+      "milestone:m2",
+      "priority:P0",
+      "needs-owner"
+    ],
+    "dependencies": [
+      "HB-014",
+      "HB-016"
+    ],
+    "owner_input": "品牌选择与许可",
+    "scope": "每实例名称/色调/欢迎语与权限",
+    "acceptance": "空配置 fail closed；仓库无本人 endpoint"
+  },
+  {
+    "id": "HB-021",
+    "title": "实现首页吧台及导航",
+    "milestone": "M3",
+    "labels": [
+      "milestone:m3",
+      "priority:P1",
+      "needs-owner"
+    ],
+    "dependencies": [
+      "HB-011",
+      "HB-012",
+      "HB-015",
+      "HB-020"
+    ],
+    "owner_input": "批准黄金样本",
+    "scope": "热点+快捷导航，状态与酒保对话",
+    "acceptance": "触控、键盘、返回和提示可用"
+  },
+  {
+    "id": "HB-022",
+    "title": "库存酒架",
+    "milestone": "M3",
+    "labels": [
+      "milestone:m3",
+      "priority:P1",
+      "needs-owner"
+    ],
+    "dependencies": [
+      "HB-017",
+      "HB-021"
+    ],
+    "owner_input": "照片与素材审批",
+    "scope": "按类别展示实物酒瓶和三档库存",
+    "acceptance": "可明确识别充足/少量/无货"
+  },
+  {
+    "id": "HB-023",
+    "title": "酒单目录",
+    "milestone": "M3",
+    "labels": [
+      "milestone:m3",
+      "priority:P1",
+      "needs-owner"
+    ],
+    "dependencies": [
+      "HB-018",
+      "HB-019",
+      "HB-021"
+    ],
+    "owner_input": "初始配方",
+    "scope": "显示全部配方，按可制作优先",
+    "acceptance": "缺货标记，状态不依赖颜色"
+  },
+  {
+    "id": "HB-024",
+    "title": "配方详情",
+    "milestone": "M3",
+    "labels": [
+      "milestone:m3",
+      "priority:P1",
+      "needs-owner"
+    ],
+    "dependencies": [
+      "HB-023"
+    ],
+    "owner_input": "核对配方来源",
+    "scope": "经典/简易版、原料、替代、无酒精和简介",
+    "acceptance": "默认可制作版本，替代差异清楚"
+  },
+  {
+    "id": "HB-025",
+    "title": "偏好标签筛选",
+    "milestone": "M3",
+    "labels": [
+      "milestone:m3",
+      "priority:P1",
+      "ready-after-deps"
+    ],
+    "dependencies": [
+      "HB-023"
+    ],
+    "owner_input": "无",
+    "scope": "口味、酒精度和独特风味",
+    "acceptance": "硬筛选正确，未知 ABV 不假称无酒精"
+  },
+  {
+    "id": "HB-026",
+    "title": "问卷与推荐排序",
+    "milestone": "M3",
+    "labels": [
+      "milestone:m3",
+      "priority:P1",
+      "needs-owner"
+    ],
+    "dependencies": [
+      "HB-025",
+      "HB-019"
+    ],
+    "owner_input": "确认细化口味权重",
+    "scope": "口味70% + 可制作30%，不可制作永远末尾",
+    "acceptance": "多组库存与偏好测试一致"
+  },
+  {
+    "id": "HB-027",
+    "title": "DIY 雪克杯组合",
+    "milestone": "M3",
+    "labels": [
+      "milestone:m3",
+      "priority:P1",
+      "ready-after-deps"
+    ],
+    "dependencies": [
+      "HB-019",
+      "HB-021"
+    ],
+    "owner_input": "无",
+    "scope": "选全部原料，不计比例，精准/相近/未知",
+    "acceptance": "不改真实库存；标记可制作和缺货"
+  },
+  {
+    "id": "HB-028",
+    "title": "笔记本与公开投稿",
+    "milestone": "M3",
+    "labels": [
+      "milestone:m3",
+      "priority:P1",
+      "needs-owner"
+    ],
+    "dependencies": [
+      "HB-015",
+      "HB-027"
+    ],
+    "owner_input": "投稿提示审阅",
+    "scope": "DIY 推送/独立入口，限流、待审核",
+    "acceptance": "普通访客投稿但不能直接发布"
+  },
+  {
+    "id": "HB-029",
+    "title": "聚会状态及营业控制",
+    "milestone": "M4",
+    "labels": [
+      "milestone:m4",
+      "priority:P0",
+      "needs-owner"
+    ],
+    "dependencies": [
+      "HB-014",
+      "HB-016"
+    ],
+    "owner_input": "确认 draft/cancel 可选规则",
+    "scope": "多个未来活动，单场 Open，发布后预订",
+    "acceptance": "并发开两场只有一场成功；Closed 禁新单"
+  },
+  {
+    "id": "HB-030",
+    "title": "邀请链接/二维码/PIN",
+    "milestone": "M4",
+    "labels": [
+      "milestone:m4",
+      "priority:P0",
+      "needs-owner"
+    ],
+    "dependencies": [
+      "HB-029",
+      "HB-015"
+    ],
+    "owner_input": "确认是否要签到设置",
+    "scope": "按场授权，旋转、撤销、可选签到",
+    "acceptance": "错误/旧邀请拒绝；可撤销；不影响别场"
+  },
+  {
+    "id": "HB-031",
+    "title": "预点单创建修改取消",
+    "milestone": "M4",
+    "labels": [
+      "milestone:m4",
+      "priority:P0",
+      "ready-after-deps"
+    ],
+    "dependencies": [
+      "HB-030",
+      "HB-024"
+    ],
+    "owner_input": "无",
+    "scope": "Scheduled 允许缺料待准备，单杯循环",
+    "acceptance": "未接单营业前修改取消；额度正确"
+  },
+  {
+    "id": "HB-032",
+    "title": "预点单到场激活",
+    "milestone": "M4",
+    "labels": [
+      "milestone:m4",
+      "priority:P0",
+      "ready-after-deps"
+    ],
+    "dependencies": [
+      "HB-031",
+      "HB-019"
+    ],
+    "owner_input": "无",
+    "scope": "Open 后本人激活；可选签到；缺料拒绝",
+    "acceptance": "保留同订单及额度；重复激活不重复入队"
+  },
+  {
+    "id": "HB-033",
+    "title": "实时点单与额度控制",
+    "milestone": "M4",
+    "labels": [
+      "milestone:m4",
+      "priority:P0",
+      "ready-after-deps"
+    ],
+    "dependencies": [
+      "HB-031",
+      "HB-032"
+    ],
+    "owner_input": "无",
+    "scope": "待确认/已接单/已完成/已取消；事务和幂等",
+    "acceptance": "默认5；取消释放；并发不超限"
+  },
+  {
+    "id": "HB-034",
+    "title": "管理员口头/临时访客订单",
+    "milestone": "M4",
+    "labels": [
+      "milestone:m4",
+      "priority:P0",
+      "needs-owner"
+    ],
+    "dependencies": [
+      "HB-033",
+      "HB-016"
+    ],
+    "owner_input": "确认默认待确认还是直接接单",
+    "scope": "手动选已有/创建临时访客、独立记录并计额度",
+    "acceptance": "无虚假 auth；无静默绕额度；明确审计"
+  },
+  {
+    "id": "HB-035",
+    "title": "管理订单队列及提示音",
+    "milestone": "M4",
+    "labels": [
+      "milestone:m4",
+      "priority:P0",
+      "ready-after-deps"
+    ],
+    "dependencies": [
+      "HB-033",
+      "HB-034"
+    ],
+    "owner_input": "无",
+    "scope": "接单完成取消、Realtime、音效解锁与静音",
+    "acceptance": "仅授权后台可见队列；断线恢复；声音可关"
+  },
+  {
+    "id": "HB-036",
+    "title": "聚会备料统计",
+    "milestone": "M4",
+    "labels": [
+      "milestone:m4",
+      "priority:P0",
+      "needs-owner"
+    ],
+    "dependencies": [
+      "HB-031",
+      "HB-019"
+    ],
+    "owner_input": "所用单位、库存数量",
+    "scope": "饮品需求、原料换算、缺货清单和实际数量可选",
+    "acceptance": "不能把三档状态伪造为精准数量"
+  },
+  {
+    "id": "HB-037",
+    "title": "关闭、历史、导出清理",
+    "milestone": "M4",
+    "labels": [
+      "milestone:m4",
+      "priority:P0",
+      "needs-owner"
+    ],
+    "dependencies": [
+      "HB-032",
+      "HB-035"
+    ],
+    "owner_input": "隐私与清理周期确认",
+    "scope": "关闭取消未激活，180天历史管理",
+    "acceptance": "活动订单不误删；导出授权，历史不公开"
+  },
+  {
+    "id": "HB-038",
+    "title": "安全与并发回归",
+    "milestone": "M5",
+    "labels": [
+      "milestone:m5",
+      "priority:P1",
+      "ready-after-deps"
+    ],
+    "dependencies": [
+      "HB-030",
+      "HB-033",
+      "HB-034",
+      "HB-037"
+    ],
+    "owner_input": "无",
+    "scope": "RLS、邀请暴力尝试、重复请求、额度竞态",
+    "acceptance": "所有负向测试通过；无关键漏洞"
+  },
+  {
+    "id": "HB-039",
+    "title": "手机与桌面视觉验收",
+    "milestone": "M5",
+    "labels": [
+      "milestone:m5",
+      "priority:P1",
+      "needs-owner"
+    ],
+    "dependencies": [
+      "HB-021",
+      "HB-035"
+    ],
+    "owner_input": "请用实际手机试用",
+    "scope": "iOS/Android、320–430px、现场弱网",
+    "acceptance": "无关键溢出遮挡，视觉与样本符合"
+  },
+  {
+    "id": "HB-040",
+    "title": "国际化与无障碍",
+    "milestone": "M5",
+    "labels": [
+      "milestone:m5",
+      "priority:P1",
+      "needs-owner"
+    ],
+    "dependencies": [
+      "HB-028",
+      "HB-035"
+    ],
+    "owner_input": "双语文字校对",
+    "scope": "全部界面双语、焦点、触控及语义",
+    "acceptance": "无未翻译关键文案、无颜色唯一信息"
+  },
+  {
+    "id": "HB-041",
+    "title": "PWA 与离线边界",
+    "milestone": "M5",
+    "labels": [
+      "milestone:m5",
+      "priority:P1",
+      "needs-owner"
+    ],
+    "dependencies": [
+      "HB-039",
+      "HB-040"
+    ],
+    "owner_input": "手机安装体验",
+    "scope": "manifest、安装、静态缓存、更新",
+    "acceptance": "不缓存私密订单，不允许离线下单"
+  },
+  {
+    "id": "HB-042",
+    "title": "独立部署与备份恢复",
+    "milestone": "M5",
+    "labels": [
+      "milestone:m5",
+      "priority:P1",
+      "needs-owner"
+    ],
+    "dependencies": [
+      "HB-013",
+      "HB-037",
+      "HB-041"
+    ],
+    "owner_input": "测试账号/项目空间",
+    "scope": "第二实例测试，迁移备份导出与恢复",
+    "acceptance": "两个实例零交叉数据，重建流程可复现"
+  },
+  {
+    "id": "HB-043",
+    "title": "性能及免费额度检查",
+    "milestone": "M5",
+    "labels": [
+      "milestone:m5",
+      "priority:P1",
+      "ready-after-deps"
+    ],
+    "dependencies": [
+      "HB-039",
+      "HB-041"
+    ],
+    "owner_input": "无",
+    "scope": "压缩资源、按需加载、免费配额与观测",
+    "acceptance": "记录实测及限额风险；无自动付费开关"
+  },
+  {
+    "id": "HB-044",
+    "title": "导入/校验真实库存和配方",
+    "milestone": "M6",
+    "labels": [
+      "milestone:m6",
+      "priority:P1",
+      "needs-owner"
+    ],
+    "dependencies": [
+      "HB-042",
+      "HB-043"
+    ],
+    "owner_input": "实际酒水库存、配方整理",
+    "scope": "私有 Supabase 数据、通用库审核",
+    "acceptance": "无个人数据进入公开仓库；配方可制作度核对"
+  },
+  {
+    "id": "HB-045",
+    "title": "小范围聚会验收",
+    "milestone": "M6",
+    "labels": [
+      "milestone:m6",
+      "priority:P1",
+      "needs-owner"
+    ],
+    "dependencies": [
+      "HB-044",
+      "HB-038"
+    ],
+    "owner_input": "试用朋友及时间",
+    "scope": "邀请朋友模拟预点单、口头单、营业关闭",
+    "acceptance": "完成关键旅程，问题修复或接受"
+  },
+  {
+    "id": "HB-046",
+    "title": "发布 v1.0 并文档交付",
+    "milestone": "M6",
+    "labels": [
+      "milestone:m6",
+      "priority:P1",
+      "needs-owner"
+    ],
+    "dependencies": [
+      "HB-045"
+    ],
+    "owner_input": "明确发布授权",
+    "scope": "标签、回滚、备份、维护指南和公开许可审查",
+    "acceptance": "公开仓库/前端安全审查，主人验收"
+  }
+]

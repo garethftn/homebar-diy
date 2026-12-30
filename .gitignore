@@ -1,0 +1,17 @@
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+.env
+.env.*
+!.env.example
+*.local
+*.pem
+*.key
+private/
+data/private/
+design/private/
+backups/
+supabase/.temp/
+.DS_Store

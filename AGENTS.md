@@ -1,0 +1,26 @@
+# Homebar DIY — Agent Instructions v1.0
+
+## Mission and source of truth
+Implement the approved project, not a generic dashboard. Homebar67 is a private instance of a reusable, independent open-source app. Before changes read docs/product/PRD.md, BUSINESS_RULES.md, SESSION_RULES.md; then relevant design, engineering and quality docs. Read docs/planning/DECISIONS.md and USER_INPUTS.md first for the pending items. Latest explicit owner decision overrides earlier drafts; if documents conflict, stop the affected work, explain the conflict, propose an ADR/update and obtain approval. Do not silently expand scope.
+
+## Workflow
+1. Select the current milestone and a Ready issue from docs/planning/ISSUES.md. Read its dependencies and acceptance tests.
+2. Prefer mature official external skills and existing licensed open-source solutions; check docs/references/SKILLS_REGISTRY.md and REFERENCES.md. Use project Skills under .agents/skills as context/adapters. If automatic discovery is unavailable, read SKILL.md directly. No unreviewed scripts, moving-branch instructions, secret requests, or privilege expansion. Verify source commit and licenses; copy only reviewed compatible parts with notices. Equivalent functionality is welcome; exact copies of proprietary game artwork/UI are not.
+3. Before implementation, summarize plan and missing inputs. Request the user’s inventory photos, account action, material aesthetic decisions or permissions at the point they become necessary, with why and what can proceed meanwhile. Do not wait silently or fabricate data. Give progress updates on lengthy tasks.
+4. Work in a focused branch, keep changes small, maintain documentation and migration history. Run relevant lint/type/unit/DB/E2E checks and visual inspection. Never claim execution not performed.
+5. Present milestone outcome, screenshots/evidence, failures, known risks, files changed and next required decisions. Obtain owner's review before next milestone or public release that exposes content.
+
+## Fixed architecture
+React/Vite/strict TypeScript; CSS Modules + design tokens + original accessible components; HashRouter; Supabase Postgres/Auth/Storage/Realtime; GitHub Pages, npm and GitHub Actions. Zero paid runtime services/AI APIs; no paid upgrade/domain/assets without approval. Language zh/en; mobile-first, installable PWA, no offline ordering. No central multi-tenant SaaS.
+
+## Design rules
+First-person underground retro bar with amber lighting, rainy blue-gray window, original android bartender, recognizable high-detail pixel objects; static scene plus limited effects. Scene hotspots + accessible short navigation. Tool pages simpler than scene; admin efficient. Load approved golden samples before implementation; do not make a generic SaaS clone. User approves samples before batch asset generation. Use actual bottle references only for private assets unless redistribution rights verified. Random slogans are optional; no mandatory default slogan.
+
+## Data/security requirements
+Never trust client actor IDs, role, status, quota, price or inventory assessment. Anonymous Auth is authenticated, not admin. Github OAuth needs explicit server-checked admin whitelist; no first-user becomes admin. Every exposed table/function/storage/realtime channel has least privilege. Critical state transitions and quota checks atomic, with tested RLS and grants. No service-role key, OAuth client secret, real inventory, invitations, order history, private photos or backups in public files/assets/CI logs. Missing runtime config fails closed; fresh instances never call owner's backend. No production writes/migrations without owner approval and backup. Avoid cross-session exposure and third-party tracking. Do not treat shared invite or browser identity as human identity proof.
+
+## Business invariants
+One order = one drink. Scheduled publication opens preorder (including missing ingredients); only Open permits live orders/activation, required ingredients must be available or approved replacement selected. Reserved requires explicit activation; no auto-making. Optional check-in off by default. Default quota 5, per member override; reserved/pending/accepted/completed count; canceled releases. Activation uses existing quota slot. Manual orders count for the assigned participant; administrator can adjust quota, not silently bypass. Temporary guest is session participant, not fake auth user. Closed cancels unactivated preorders; finishes queue; no new orders. Three-state stock, manual updates only. Recommendation 70/30; unavailable always last; mocktail hard filter. DIY all ingredients/no proportions/no real consumption. Public suggestions moderated and rate limited. Private orders retention default 180 days; export/clean. See business rules for pending minor decisions, do not implement optional exceptions ahead of confirmation.
+
+## Done
+Acceptance IDs referenced and passed with evidence; security negative tests and relevant concurrency tests; mobile 320–430 CSS px and both languages; no private data; sources and licenses recorded; documentation updated; no unexplained golden sample divergence; owner milestone review. If any gate fails report honestly and do not mark complete.
