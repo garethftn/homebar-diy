@@ -8,3 +8,6 @@ Planned workflows after scaffolding:
 | DB migrations | owner explicitly approved manual | backup and dry run on test, validate constraints/RLS, deploy migration only after proof and approval, post-check; separate from frontend deploy |
 
 No live YAML until M0 code exists; otherwise false green workflows. Pin Actions commit SHA, avoid untrusted PR scripts with secrets; no pull_request_target executing fork content. GitHub Pages artifact is public: VITE_* exposed; no service role key or OAuth secret. Default branch protection required checks where supported, squash merge, no force push. Deployment concurrency group to avoid out-of-order releases; rollback frontend to previously good commit, migrate compatible forward fixes. Store tests/screenshots redacted and never real user data. Check free quotas, no charge escalation.
+
+## M0 implementation
+The scaffold defines `.github/workflows/ci-pages.yml` and `.github/workflows/security.yml`. Checks use pinned Actions, Node from .nvmrc, npm ci with lifecycle scripts disabled, lint, formatting, strict TS, tests, build, limited secret-pattern scan and npm audit. The successful trusted main build alone uploads dist then deploys (PRs check only); security audit separately runs on PR/manual/weekly. Actual repository settings, CI and deployment evidence are recorded in [M0 status](../planning/M0_STATUS.md).

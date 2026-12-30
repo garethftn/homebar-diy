@@ -1,0 +1,22 @@
+:root {
+  color-scheme: dark;
+  --bg: #141719;
+  --surface: #22292d;
+  --border: #465257;
+  --text: #e7e0d2;
+  --muted: #a3ada9;
+  --accent: #e2b477;
+  font-family: system-ui, sans-serif;
+  font-synthesis: none;
+  color: var(--text);
+  background: var(--bg);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 0;
+}

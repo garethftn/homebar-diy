@@ -11,3 +11,6 @@
 | M5 | 实机手机测试、免费配额及独立实例复现 | 用模拟器验证，记录缺口 |
 | M6 | 发布授权、朋友试聚会、素材及数据许可最终审批 | 不发布真实内容 |
 每个门槛触发时，主动提出所需信息、原因、可选方案及不依赖它的任务。不要将所有问题一次性塞给主人；不假造配方、库存或审批。任何付费方案均需明确批准（预算 0）；不索取明文密钥。
+
+## M0 update
+Repository creation authorization and MIT attribution received. External Skill installation is not part of this approved M0 scope; confirm project-local installation only if requested later. No Supabase account setup until M2.
