@@ -1,5 +1,5 @@
 # Test Plan v1.0
-No tests executed: specifications only. M0 configure lint, strict TS, fixtures, CI; M2 database local CLI/pgTAP, M3 UI/E2E, M4 multi-user orders, M5 full release matrix.
+This is a test specification, not execution evidence. See [M0 status](../planning/M0_STATUS.md) for prior results. M0 configure lint, strict TS, fixtures, CI; M1a route/navigation/locale/placeholder shell checks; M2 database local CLI/pgTAP, M3 UI/E2E, M4 multi-user orders, M1b final approved artwork before M5 full release matrix. Security and business tests remain mandatory.
 | Layer | Tests |
 |---|---|
 | unit Vitest | availability all stock states, substitution compatibility, optional ingredients, recommendation 70/30 and unavailable-last, hard filters, DIY exact/multi/near, prep quantities/units, locale, status and quota |
@@ -7,7 +7,7 @@ No tests executed: specifications only. M0 configure lint, strict TS, fixtures, 
 | database pgTAP/local | RLS grants/projections, whitelist, verified members/temp participants, single Open, state transitions, UUID FK checks, snapshot revision, concurrency, idempotency, rate limit, retention |
 | integration | actual Supabase local isolated project, invite redeemed/rotated/revoked, queue realtime, storage permissions, admin create manual, draft review/publish, cleanup and restore |
 | Playwright | two browsers/identities invite/preorder/open/activation, quota and manual orders, guest history isolation, close; mobile viewport and desktop, both locales |
-| visual | screenshot at 320/360/390/430 & desktop, compare approved golden sample, contrast and focus, real object readability; no image screenshot substitute for actual UI |
+| visual | M1a: screenshot at 320/360/390/430 & desktop, confirm same portrait framing, vertical scrolling, contrast, focus and navigable generic placeholders; M1b/M5: compare newly approved golden sample and real object readability, require final photo/asset rights review; no image screenshot substitute for actual UI |
 | deployment | Pages base path/routes/reload, OAuth PKCE redirect, PWA scope/install, offline orders disabled, missing config fail closed, independent second instance, free-plan limits |
 | performance | test documented browser/CPU/network, compressed build budget, LCP and CLS, measure INP where real interactions possible; distinguish lab and real values |
 

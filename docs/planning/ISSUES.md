@@ -1,6 +1,6 @@
 # Issues v1.0
 
-46 个规划任务已在 GitHub 创建；实际编号见 [GitHub records](GITHUB_ISSUES.md)。所有后续任务仍为规划，未开始业务开发。按依赖进入 Ready；不得跨 Milestone 跳过验收。
+46 个规划任务已在 GitHub 创建；实际编号见 [GitHub records](GITHUB_ISSUES.md)。按 [更新后的路线图](ROADMAP.md) 阶段验收后进入 Ready；M1 内部拆为 M1a/M1b（原 milestone:m1 标签、GitHub milestone 2 和 issue ID 不变）。不得跨阶段跳过验收或安全门。当前主人已授权 M1a 功能外壳准备，不等同后续任务已完成。以下新依赖为本地规划，远端映射不变。
 
 | ID | 任务 | Milestone | 前置 |
 |---|---|---|---|
@@ -10,13 +10,10 @@
 | [HB-004](issues/HB-004.md) | 审核外部 Skills 与开源项目 | M0 | HB-003 |
 | [HB-005](issues/HB-005.md) | 初始化 React/Vite/TS 工程 | M0 | HB-001, HB-002 |
 | [HB-006](issues/HB-006.md) | 配置 CI 与 GitHub Pages | M0 | HB-005 |
-| [HB-007](issues/HB-007.md) | 原创吧台场景黄金样本 | M1 | HB-006 |
-| [HB-008](issues/HB-008.md) | 真实酒瓶黄金样本 | M1 | HB-007 |
-| [HB-009](issues/HB-009.md) | 原创仿生酒保与场景道具 | M1 | HB-007 |
-| [HB-010](issues/HB-010.md) | Design Tokens 与组件规范 | M1 | HB-007 |
-| [HB-011](issues/HB-011.md) | 移动端关键页面原型 | M1 | HB-009, HB-010 |
-| [HB-012](issues/HB-012.md) | 素材登记与授权 | M1 | HB-008, HB-009, HB-011 |
-| [HB-013](issues/HB-013.md) | 数据库迁移与通用种子 | M2 | HB-006 |
+| [HB-010](issues/HB-010.md) | Design Tokens 与组件规范 | M1a | HB-006 |
+| [HB-011](issues/HB-011.md) | 移动端关键页面原型 | M1a | HB-010 |
+| [HB-012](issues/HB-012.md) | 素材登记与授权 | M1a | HB-011 |
+| [HB-013](issues/HB-013.md) | 数据库迁移与通用种子 | M2 | HB-006, HB-011, HB-012 |
 | [HB-014](issues/HB-014.md) | RLS 与 RPC 最小权限 | M2 | HB-013 |
 | [HB-015](issues/HB-015.md) | 匿名访客身份 | M2 | HB-014 |
 | [HB-016](issues/HB-016.md) | GitHub OAuth 与白名单 | M2 | HB-014 |
@@ -41,8 +38,11 @@
 | [HB-035](issues/HB-035.md) | 管理订单队列及提示音 | M4 | HB-033, HB-034 |
 | [HB-036](issues/HB-036.md) | 聚会备料统计 | M4 | HB-031, HB-019 |
 | [HB-037](issues/HB-037.md) | 关闭、历史、导出清理 | M4 | HB-032, HB-035 |
+| [HB-007](issues/HB-007.md) | 原创吧台场景黄金样本 | M1b | HB-006, HB-037 |
+| [HB-008](issues/HB-008.md) | 真实酒瓶黄金样本 | M1b | HB-007 |
+| [HB-009](issues/HB-009.md) | 原创仿生酒保与场景道具 | M1b | HB-007 |
 | [HB-038](issues/HB-038.md) | 安全与并发回归 | M5 | HB-030, HB-033, HB-034, HB-037 |
-| [HB-039](issues/HB-039.md) | 手机与桌面视觉验收 | M5 | HB-021, HB-035 |
+| [HB-039](issues/HB-039.md) | 手机与桌面视觉验收 | M5 | HB-007, HB-008, HB-009, HB-012, HB-021, HB-035 |
 | [HB-040](issues/HB-040.md) | 国际化与无障碍 | M5 | HB-028, HB-035 |
 | [HB-041](issues/HB-041.md) | PWA 与离线边界 | M5 | HB-039, HB-040 |
 | [HB-042](issues/HB-042.md) | 独立部署与备份恢复 | M5 | HB-013, HB-037, HB-041 |

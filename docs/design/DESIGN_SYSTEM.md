@@ -1,5 +1,8 @@
 # Design System v1.0 — Analog Future
-Approved art direction: Cozy Cyberpunk + Minimal Pixel, original high-detail pixel bar. Homebar67 brand configurable per instance. Underground retro small bar, amber interior, blue-gray rainy window, subtle mechanical android bartender. No fixed slogan; optional random library later. References are mood research only (not copies of protected art/UI).
+Approved target art direction (not approval of V01 scene as a standard): Cozy Cyberpunk + Minimal Pixel, original high-detail pixel bar. Homebar67 brand configurable per instance. Underground retro small bar, amber interior, blue-gray rainy window, subtle mechanical android bartender. No fixed slogan; optional random library later. References are mood research only (not copies of protected art/UI).
+
+## Delivery slices
+M1a: plain dark portrait shell, tokens, accessible navigation and four generic reusable code-backed visual types; no scene or final art dependency and no real data/actions. Desktop centers/scales the same mobile stage rather than another landscape layout. Functional tool pages scroll vertically within a mobile-width frame; retain native readable text sizing and touch targets. M1b after M4: replace generic placeholders with approved original artwork without changing the validated flow.
 
 ## Tokens
 | Token | Value | Role |
@@ -33,7 +36,7 @@ Base from Phase 3; later small mockup shade variations are not separate themes. 
 | Orders | member pass/quota, session selector, split reserved/active/history, per-item activation, repeat order |
 | Notebook | submission list/status, push from DIY; browse catalog reused |
 | Party | authorized event info/pass, join or PIN sheet, optional check-in |
-| Admin | efficient dark tool dashboard, queue prioritized, Quick Order sheet, large accept/complete actions; desktop sidebar, mobile tabs |
+| Admin | efficient dark tool dashboard, queue prioritized, Quick Order sheet, large accept/complete actions; same compact portrait navigation on desktop/mobile |
 | Prep | drink count, grouped ingredient demand, low/out, optional amount, non-comparable gap unknown |
 
 Component contracts: SceneHotspot (accessible name/focus/route); PixelItem (asset/fallback/name/alt); InventoryCard; DrinkCard; StockIndicator; RecipeSwitch; IngredientRow; FlavorTag; DialoguePanel; MixTray; ShakerControl; OrderCard; GuestAvatar; PartyPass; TerminalToast; BottomNavigation; QuickOrderSheet; EventCard; PrepTable. All use token-based CSS Modules and reusable primitives; no generic SaaS template or external large UI framework. Use standard accessible input/button semantics. Focus visible; keyboard/focus restoration for overlays; reduced motion; zoom and text scale. Hotspots not dependent on hover; label toggle retains accessible names.
@@ -57,4 +60,4 @@ Component contracts: SceneHotspot (accessible name/focus/route); PixelItem (asse
 Motion: press 100ms, transitions 160–220ms, ingredient highlight 120ms, shaker 500–800ms, reveal 300ms, toast 200ms; static background, reduced-motion alternative. Local short neutral sound for new active queue, user unlock required. No autoplay background music.
 
 ## Performance targets
-Initial JS compressed ≤250 KB; scene ≤800 KB; total first screen ≤1.5 MB (stretch earlier 1MB); LCP ≤2.5s, INP ≤200ms, CLS ≤0.1 in documented test environment; targets not measured. Lazy routes and noncritical assets, nearest-neighbor pixel rendering when appropriate, transparent PNG/lossless WebP, no video/game engine. See QA plan. WCAG AA contrast target, no status by color alone. Visual acceptance uses approved golden samples and user review, not automated aesthetics score alone.
+Initial JS compressed ≤250 KB; scene ≤800 KB; total first screen ≤1.5 MB (stretch earlier 1MB); LCP ≤2.5s, INP ≤200ms, CLS ≤0.1 in documented test environment; targets not measured. Lazy routes and noncritical assets, nearest-neighbor pixel rendering when appropriate, transparent PNG/lossless WebP, no video/game engine. See QA plan. WCAG AA contrast target, no status by color alone. M1a verifies shell readability, scaling and navigation with generic placeholders; M1b/M5 final visual acceptance uses approved golden samples and user review, not automated aesthetics score alone.
