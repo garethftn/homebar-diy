@@ -22,3 +22,6 @@ Project wrappers in .agents/skills are usable instruction files for this reposit
 
 ## M0 review update (2026-12-30)
 Detailed pinned sources, license evidence, risks, and dispositions: [M0 audit](M0_SKILL_AUDIT.md). No external Skill installed or run; owner specified audit only.
+
+## M1a UI review (2026-12-31)
+Owner requested [deslop-ui](https://github.com/gwevans/skills/tree/2eed0ee47cc1e4589e5b97510f3ddd85b7001b61/skills/deslop-ui). Read the complete pinned SKILL.md directly over verified TLS; applied its layout and copy guidance independently. No installer executed, no third-party skill files or code vendored (license not confirmed), no new runtime dependency. Existing project design, security and accessibility constraints take precedence.
