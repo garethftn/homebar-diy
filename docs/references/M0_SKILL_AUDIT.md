@@ -17,7 +17,7 @@ All 10 Markdown adapters have a name, description/trigger, required-reading path
 | homebar-deployment | zero-cost independent deployment; retained |
 | homebar-react-implementation | React/Vite/strict TS implementation; retained |
 | homebar-testing-release | QA and evidence; retained |
-| homebar-frontend-design | golden sample approval before UI; retained for M1/M3 |
+| homebar-frontend-design | original sample approval requirement at audit date; retained for M1/M3 with later [ADR-011](../adr/ADR-011.md) allowing M1a generic shell before M1b final art gate |
 | homebar-pixel-assets | photo rights and original asset approval; retained for M1 |
 | homebar-mixology-data | verified sources, rule constraints; retained for M2/M3 |
 | homebar-session-orders | session/quota/state invariants; retained for M4 |

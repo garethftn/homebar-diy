@@ -1,6 +1,6 @@
 # GitHub records / 真实远端任务映射
 
-Verified via GitHub API 2026-12-30. These numbers are actual remote records, not assumed equal to HB planning IDs. Milestones M0–M6 are all open. Only M0 is active; later work remains backlog.
+Verified via GitHub API 2026-12-30. These numbers are actual remote records, not assumed equal to HB planning IDs. Open counts below are the 2026-12-30 snapshot, not current live state. Original IDs and remote links remain unchanged. The owner-approved M1a/M1b split and revised dependencies in the local planning documents are not yet synchronized to GitHub.
 
 | Milestone | GitHub | Open issues |
 |---|---|---:|

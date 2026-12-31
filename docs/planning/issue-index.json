@@ -95,54 +95,6 @@
     "acceptance": "空白占位页成功访问，日志无密钥"
   },
   {
-    "id": "HB-007",
-    "title": "原创吧台场景黄金样本",
-    "milestone": "M1",
-    "labels": [
-      "milestone:m1",
-      "priority:P1",
-      "needs-owner"
-    ],
-    "dependencies": [
-      "HB-006"
-    ],
-    "owner_input": "确认构图及色调",
-    "scope": "第一人称地下复古小吧；琥珀暖光与蓝灰雨夜",
-    "acceptance": "高精细像素风，手机物品可辨"
-  },
-  {
-    "id": "HB-008",
-    "title": "真实酒瓶黄金样本",
-    "milestone": "M1",
-    "labels": [
-      "milestone:m1",
-      "priority:P1",
-      "needs-owner"
-    ],
-    "dependencies": [
-      "HB-007"
-    ],
-    "owner_input": "实物照片、公开范围",
-    "scope": "三至五个不同实际酒瓶统一像素素材",
-    "acceptance": "轮廓比例颜色可辨，无未授权公开素材"
-  },
-  {
-    "id": "HB-009",
-    "title": "原创仿生酒保与场景道具",
-    "milestone": "M1",
-    "labels": [
-      "milestone:m1",
-      "priority:P1",
-      "needs-owner"
-    ],
-    "dependencies": [
-      "HB-007"
-    ],
-    "owner_input": "审阅原创角色",
-    "scope": "头像、对话、雪克杯、菜单、唱片机和笔记本",
-    "acceptance": "道具可辨，唱片机不自动播放"
-  },
-  {
     "id": "HB-010",
     "title": "Design Tokens 与组件规范",
     "milestone": "M1",
@@ -152,11 +104,12 @@
       "needs-owner"
     ],
     "dependencies": [
-      "HB-007"
+      "HB-006"
     ],
-    "owner_input": "选定样本和字体许可",
-    "scope": "颜色、字体、间距、状态、触控",
-    "acceptance": "对比度、焦点和双语长度通过"
+    "owner_input": "复核基础 tokens 与字体许可",
+    "scope": "颜色、字体、间距、状态、触控；通用竖屏外壳无需等待最终美术。仅完成本 Issue 约定范围；修改既定决策需先记录。",
+    "acceptance": "对比度、焦点和双语长度通过；不依赖 V01 或最终黄金样本",
+    "delivery_slice": "M1a"
   },
   {
     "id": "HB-011",
@@ -168,12 +121,12 @@
       "needs-owner"
     ],
     "dependencies": [
-      "HB-009",
       "HB-010"
     ],
-    "owner_input": "确认流程和视觉",
-    "scope": "吧台、库存、酒单、推荐、DIY、预点单、管理",
-    "acceptance": "320–430px 原型和错误/空态可操作"
+    "owner_input": "确认导航流程与竖屏比例",
+    "scope": "吧台首页、库存、酒单、推荐、DIY、预点单、管理等页面入口和路由占位，复用四类通用素材（酒瓶、鸡尾酒杯、雪克杯、原料）。桌面沿用手机比例，不做横屏场景；不连接后端、不实现业务功能。仅完成本 Issue 约定范围；修改既定决策需先记录。",
+    "acceptance": "320–430px 原型和错误/空态可操作；桌面居中竖屏；双语及导航验证，不伪造订单/认证成功",
+    "delivery_slice": "M1a"
   },
   {
     "id": "HB-012",
@@ -185,13 +138,12 @@
       "needs-owner"
     ],
     "dependencies": [
-      "HB-008",
-      "HB-009",
       "HB-011"
     ],
-    "owner_input": "批准素材复用范围",
-    "scope": "素材清单、源文件、尺寸、许可证、私有资产路由",
-    "acceptance": "资产来源可追踪，私有素材不进入公开仓库"
+    "owner_input": "复核四类通用占位与来源登记",
+    "scope": "登记四类通用代码占位的源码、许可、使用类型；确认无私有照片、品牌素材或真实库存。最终素材权利另在 M1b（HB-007–009）及 M5（HB-039）核验。仅完成本 Issue 约定范围；修改既定决策需先记录。",
+    "acceptance": "占位素材来源可追踪，私有素材不进入公开仓库；不得视为最终素材审批",
+    "delivery_slice": "M1a"
   },
   {
     "id": "HB-013",
@@ -203,10 +155,12 @@
       "needs-owner"
     ],
     "dependencies": [
-      "HB-006"
+      "HB-006",
+      "HB-011",
+      "HB-012"
     ],
-    "owner_input": "新 Supabase 项目/区域",
-    "scope": "关系、约束、版本和测试数据",
+    "owner_input": "主人授权新建独立 Supabase 测试项目及选择区域",
+    "scope": "M1a 复核后，关系、约束、版本和通用测试数据，独立项目和实际迁移需要单独授权；认证/白名单/RLS 门槛不变。仅完成本 Issue 约定范围；修改既定决策需先记录。",
     "acceptance": "迁移可重放，外键和唯一约束通过"
   },
   {
@@ -338,9 +292,9 @@
       "HB-015",
       "HB-020"
     ],
-    "owner_input": "批准黄金样本",
-    "scope": "热点+快捷导航，状态与酒保对话",
-    "acceptance": "触控、键盘、返回和提示可用"
+    "owner_input": "批准 M1a 功能外壳与流程；M2 完整验收",
+    "scope": "基于通用占位实现主界面、导航、状态与酒保对话；无需最终场景/素材即可验证流程；M1b 替换视觉留原功能。仅完成本 Issue 约定范围；修改既定决策需先记录。",
+    "acceptance": "触控、键盘、返回和提示可用；不宣称最终视觉已审批"
   },
   {
     "id": "HB-022",
@@ -614,6 +568,58 @@
     "acceptance": "活动订单不误删；导出授权，历史不公开"
   },
   {
+    "id": "HB-007",
+    "title": "原创吧台场景黄金样本",
+    "milestone": "M1",
+    "labels": [
+      "milestone:m1",
+      "priority:P1",
+      "needs-owner"
+    ],
+    "dependencies": [
+      "HB-006",
+      "HB-037"
+    ],
+    "owner_input": "确认新的竖屏构图及色调",
+    "scope": "M4 流程验收后，制作第一人称地下复古小吧；琥珀暖光与蓝灰雨夜。V01 不可作为标准；同一竖屏比例缩放到桌面，无独立横屏场景。仅完成本 Issue 约定范围；修改既定决策需先记录。",
+    "acceptance": "新的原创黄金样本获主人明确批准；手机物品可辨，桌面等比呈现",
+    "delivery_slice": "M1b"
+  },
+  {
+    "id": "HB-008",
+    "title": "真实酒瓶黄金样本",
+    "milestone": "M1",
+    "labels": [
+      "milestone:m1",
+      "priority:P1",
+      "needs-owner"
+    ],
+    "dependencies": [
+      "HB-007"
+    ],
+    "owner_input": "私下提供实物照片、确认公开范围",
+    "scope": "制作三至五个不同实际酒瓶统一像素素材；通用非品牌公共素材与主人私有参考图/品牌资产分离。黄金样本获批准才批量制作。仅完成本 Issue 约定范围；修改既定决策需先记录。",
+    "acceptance": "轮廓比例颜色可辨，主人审批黄金样本及最终使用范围，无未授权公开素材",
+    "delivery_slice": "M1b"
+  },
+  {
+    "id": "HB-009",
+    "title": "原创仿生酒保与场景道具",
+    "milestone": "M1",
+    "labels": [
+      "milestone:m1",
+      "priority:P1",
+      "needs-owner"
+    ],
+    "dependencies": [
+      "HB-007"
+    ],
+    "owner_input": "审阅原创角色及道具黄金样本",
+    "scope": "头像、对话、雪克杯、菜单、唱片机和笔记本最终素材；替换 M1a 的通用占位而不改已验收流程。黄金样本获批准后才批量制作。仅完成本 Issue 约定范围；修改既定决策需先记录。",
+    "acceptance": "原创道具可辨，唱片机不自动播放；最终权利与来源已登记",
+    "delivery_slice": "M1b"
+  },
+  {
     "id": "HB-038",
     "title": "安全与并发回归",
     "milestone": "M5",
@@ -642,12 +648,16 @@
       "needs-owner"
     ],
     "dependencies": [
+      "HB-007",
+      "HB-008",
+      "HB-009",
+      "HB-012",
       "HB-021",
       "HB-035"
     ],
-    "owner_input": "请用实际手机试用",
-    "scope": "iOS/Android、320–430px、现场弱网",
-    "acceptance": "无关键溢出遮挡，视觉与样本符合"
+    "owner_input": "确认最终黄金样本并用实际手机试用",
+    "scope": "M1b 完成后验收实际 iOS/Android、320–430px、现场弱网、同一竖屏在桌面缩放及最终资产授权。仅完成本 Issue 约定范围；修改既定决策需先记录。",
+    "acceptance": "无关键溢出遮挡，视觉与新批准黄金样本符合；最终公开资产权利审核通过"
   },
   {
     "id": "HB-040",
