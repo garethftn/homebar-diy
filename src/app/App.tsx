@@ -1,112 +1,96 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
-import { AssetTemplate } from "./AssetTemplate";
+import { AssetTemplate, type AssetKind } from "./AssetTemplate";
 import styles from "./App.module.css";
 
 type Language = "en" | "zh";
 type Localized = Readonly<Record<Language, string>>;
-type AssetKind = "bottle" | "cocktail" | "shaker" | "ingredient";
 
 interface PageSpec {
   path: string;
   title: Localized;
-  hint: Localized;
-  unavailable: Localized;
+  description: Localized;
   assets: readonly AssetKind[];
-  action?: Localized;
 }
 
 const languageKey = "homebar-diy.language";
-
-const templateNames: Readonly<Record<AssetKind, Localized>> = {
-  bottle: { en: "Generic bottle", zh: "通用酒瓶" },
-  cocktail: { en: "Generic glass", zh: "通用酒杯" },
-  shaker: { en: "Generic shaker", zh: "通用雪克杯" },
-  ingredient: { en: "Generic ingredient", zh: "通用原料" },
-};
 
 const pages = {
   menu: {
     path: "/menu",
     title: { en: "Menu", zh: "酒单" },
-    hint: { en: "Browse recipes and drink details", zh: "浏览酒单及配方详情" },
-    unavailable: {
-      en: "Published recipes will appear after your bar is configured. No recipes or availability have been loaded.",
-      zh: "酒吧配置完成后将显示已发布的配方。目前尚未加载配方或可制作情况。",
+    description: {
+      en: "Published drinks and recipes will appear here once the bar is configured.",
+      zh: "酒吧配置完成后，这里将显示已发布的饮品与配方。",
     },
     assets: ["cocktail"],
   },
   shelf: {
     path: "/shelf",
     title: { en: "Shelf", zh: "酒架" },
-    hint: { en: "Explore ingredients and supplies", zh: "查看原料与库存" },
-    unavailable: {
-      en: "Your bar's inventory is not connected. No stock levels or actual inventory are shown.",
-      zh: "尚未连接酒吧库存，不显示任何实际库存或剩余量。",
+    description: {
+      en: "Browse ingredients and stock when inventory is connected.",
+      zh: "连接库存后，即可查看原料与库存状态。",
     },
     assets: ["bottle", "ingredient"],
   },
   taste: {
     path: "/taste",
-    title: { en: "Taste", zh: "口味" },
-    hint: { en: "Find a drink that fits your taste", zh: "按口味寻找饮品" },
-    unavailable: {
-      en: "Recommendations and the taste quiz require a published recipe library. No recommendations have been calculated.",
-      zh: "口味问答及推荐需要已发布的配方库，目前尚未计算推荐结果。",
+    title: { en: "Taste", zh: "口味推荐" },
+    description: {
+      en: "Find drinks to suit your taste once recipes are published.",
+      zh: "配方发布后，即可按口味寻找适合的饮品。",
     },
-    assets: ["cocktail"],
-    action: { en: "Start taste quiz", zh: "开始口味问答" },
+    assets: ["ingredient"],
   },
   mix: {
     path: "/mix",
-    title: { en: "Mix Lab", zh: "DIY" },
-    hint: { en: "Discover ingredient combinations", zh: "探索原料组合" },
-    unavailable: {
-      en: "Ingredient selection and recipe matching are not connected. Nothing is mixed, submitted or consumed.",
-      zh: "尚未连接原料选择或配方匹配，不会调制、提交或消耗任何原料。",
+    title: { en: "DIY", zh: "DIY" },
+    description: {
+      en: "Match ingredient combinations to recipes when the catalog is available.",
+      zh: "原料库可用后，即可选择原料并匹配配方。",
     },
-    assets: ["shaker", "ingredient"],
-    action: { en: "Match ingredients", zh: "匹配配方" },
+    assets: ["shaker"],
   },
   orders: {
     path: "/orders",
     title: { en: "Orders", zh: "点单" },
-    hint: { en: "View your gathering orders", zh: "查看你的聚会订单" },
-    unavailable: {
-      en: "Ordering requires a configured backend, a verified guest identity and a valid gathering invitation. No order history or quota is available.",
-      zh: "点单需要配置后端、验证访客身份及有效活动邀请。目前无可查询的订单历史或额度。",
+    description: {
+      en: "View and place orders with a verified guest identity and valid gathering invitation after setup.",
+      zh: "配置完成并验证访客身份与活动邀请后，即可查看和提交订单。",
     },
     assets: [],
-    action: { en: "Place an order", zh: "提交订单" },
   },
   notebook: {
     path: "/notebook",
     title: { en: "Notebook", zh: "笔记本" },
-    hint: { en: "Keep track of your recipe ideas", zh: "查看你的配方灵感" },
-    unavailable: {
-      en: "Recipe ideas and your own submissions will be available after identity and storage are configured. No submissions are shown.",
-      zh: "身份及数据存储配置完成后可查看配方灵感和自己的投稿，目前不显示投稿记录。",
+    description: {
+      en: "Save and view your recipe ideas after identity and storage are configured.",
+      zh: "身份与存储配置完成后，即可查看和保存自己的配方灵感。",
     },
     assets: [],
-    action: { en: "Submit an idea", zh: "提交灵感" },
   },
   admin: {
     path: "/admin",
     title: { en: "Admin", zh: "管理" },
-    hint: { en: "Manage your bar", zh: "管理你的酒吧" },
-    unavailable: {
-      en: "Admin access is not available until OAuth and the server-side owner allowlist are configured. No admin data or credentials are accepted in this preview.",
-      zh: "管理功能须配置 OAuth 及服务端管理员白名单后开放。此预览不接收管理凭据，也不显示后台数据。",
+    description: {
+      en: "Owner sign-in requires authentication and server-verified administrator access.",
+      zh: "管理员登录需要身份认证及服务端管理员权限验证。",
     },
     assets: [],
-    action: { en: "Admin sign-in", zh: "管理员登录" },
   },
 } as const satisfies Readonly<Record<string, PageSpec>>;
 
-const quickNavigation = [
+const quickTools = [
+  { page: pages.shelf, asset: "bottle" },
+  { page: pages.taste, asset: "ingredient" },
+  { page: pages.mix, asset: "shaker" },
+] as const;
+
+const navigation = [
+  { path: "/", title: { en: "Home", zh: "首页" } },
   pages.menu,
   pages.shelf,
-  pages.taste,
   pages.mix,
   pages.orders,
 ] as const;
@@ -117,7 +101,7 @@ function preferredLanguage(): Language {
     const stored = window.localStorage.getItem(languageKey);
     if (stored === "en" || stored === "zh") return stored;
   } catch {
-    // The preview remains usable when storage is denied or unavailable.
+    // Browsing is still available without storage.
   }
   return window.navigator.language.toLowerCase().startsWith("zh") ? "zh" : "en";
 }
@@ -130,65 +114,63 @@ function PageHeading({ children }: { children: string }) {
   );
 }
 
-function HomePage({ language }: { language: Language }) {
-  const cards = [
-    { page: pages.shelf, asset: "bottle" },
-    { page: pages.menu, asset: "cocktail" },
-    { page: pages.taste, asset: "ingredient" },
-    { page: pages.mix, asset: "shaker" },
-  ] as const;
+function Arrow() {
+  return (
+    <span className={styles.arrow} aria-hidden="true">
+      →
+    </span>
+  );
+}
 
+function SetupNotice({ language }: { language: Language }) {
+  return (
+    <p className={styles.setupNotice} role="status">
+      <span className={styles.statusMark} aria-hidden="true" />
+      {language === "zh" ? "酒吧尚未配置" : "Bar not configured"}
+    </p>
+  );
+}
+
+function HomePage({ language }: { language: Language }) {
+  const zh = language === "zh";
   return (
     <>
-      <section className={styles.hero} aria-labelledby="page-heading">
-        <p className={styles.eyebrow}>
-          {language === "zh" ? "界面预览" : "Layout preview"}
-        </p>
-        <PageHeading>
-          {language === "zh" ? "我的吧台" : "Your home bar"}
-        </PageHeading>
-        <p className={styles.lead}>
-          {language === "zh"
-            ? "先浏览功能入口，暂未接入实际数据。"
-            : "Explore the routes before your bar is connected."}
-        </p>
-      </section>
-
+      <div className={styles.homeHeading}>
+        <PageHeading>{zh ? "我的吧台" : "Your home bar"}</PageHeading>
+        <SetupNotice language={language} />
+      </div>
+      <Link to={pages.menu.path} className={styles.menuFeature}>
+        <span className={styles.featureText}>
+          <span className={styles.featureTitle}>
+            {pages.menu.title[language]}
+          </span>
+          <span className={styles.featureDescription}>
+            {zh ? "浏览饮品与配方" : "Browse drinks and recipes"}
+          </span>
+          <span className={styles.featureAction}>
+            <Arrow />
+          </span>
+        </span>
+        <AssetTemplate kind="cocktail" className={styles.featureAsset} />
+      </Link>
       <nav
-        className={styles.cardGrid}
-        aria-label={language === "zh" ? "吧台功能" : "Bar tools"}
+        className={styles.quickTools}
+        aria-label={zh ? "调酒工具" : "Bar tools"}
       >
-        {cards.map(({ page, asset }) => (
-          <Link className={styles.toolCard} to={page.path} key={page.path}>
-            <span className={styles.assetStage}>
-              <AssetTemplate kind={asset} className={styles.heroAsset} />
-            </span>
-            <span className={styles.toolTitle}>{page.title[language]}</span>
-            <span className={styles.toolHint}>{page.hint[language]}</span>
+        {quickTools.map(({ page, asset }) => (
+          <Link className={styles.quickTool} to={page.path} key={page.path}>
+            <AssetTemplate kind={asset} className={styles.quickAsset} />
+            <span>{page.title[language]}</span>
           </Link>
         ))}
       </nav>
-      <p className={styles.templateNote}>
-        {language === "zh"
-          ? "所示均为通用素材示意，并非你的实际库存或配方。"
-          : "Generic artwork only — not actual inventory or recipes."}
-      </p>
-
       <nav
-        className={styles.secondaryNav}
-        aria-label={language === "zh" ? "其他功能" : "Other tools"}
+        className={styles.utilityNav}
+        aria-label={zh ? "其他功能" : "Other tools"}
       >
-        {[pages.orders, pages.notebook, pages.admin].map((page) => (
-          <Link className={styles.secondaryLink} to={page.path} key={page.path}>
-            <span>
-              <strong>{page.title[language]}</strong>
-              <span className={styles.secondaryHint}>
-                {page.hint[language]}
-              </span>
-            </span>
-            <span aria-hidden="true" className={styles.arrow}>
-              ›
-            </span>
+        {[pages.notebook, pages.admin].map((page) => (
+          <Link className={styles.utilityLink} to={page.path} key={page.path}>
+            {page.title[language]} <Arrow />
           </Link>
         ))}
       </nav>
@@ -199,80 +181,44 @@ function HomePage({ language }: { language: Language }) {
 function ToolPage({ page, language }: { page: PageSpec; language: Language }) {
   return (
     <>
-      <section className={styles.toolHeading} aria-labelledby="page-heading">
-        <Link className={styles.backLink} to="/">
-          <span aria-hidden="true">‹ </span>
-          {language === "zh" ? "返回吧台" : "Back to bar"}
-        </Link>
-        <PageHeading>{page.title[language]}</PageHeading>
-        <p className={styles.lead}>{page.hint[language]}</p>
-      </section>
-
+      <PageHeading>{page.title[language]}</PageHeading>
       <section
-        className={styles.emptyPanel}
-        aria-labelledby="unavailable-title"
+        className={styles.emptyState}
+        aria-label={language === "zh" ? "当前状态" : "Current status"}
       >
-        <span className={styles.statusMark} aria-hidden="true" />
-        <h2 id="unavailable-title">
-          {language === "zh" ? "尚未配置" : "Setup required"}
-        </h2>
-        <p>{page.unavailable[language]}</p>
-        {page.action && (
-          <div className={styles.disabledAction}>
-            <button type="button" disabled aria-describedby="disabled-reason">
-              {page.action[language]}
-            </button>
-            <small id="disabled-reason">
-              {language === "zh"
-                ? "配置完成后可用"
-                : "Available after configuration"}
-            </small>
+        {page.assets.length > 0 && (
+          <div className={styles.emptyArtwork}>
+            {page.assets.map((kind) => (
+              <AssetTemplate
+                kind={kind}
+                className={styles.emptyAsset}
+                key={kind}
+              />
+            ))}
           </div>
         )}
+        <SetupNotice language={language} />
+        <p className={styles.emptyDescription}>{page.description[language]}</p>
       </section>
-
-      {page.assets.length > 0 && (
-        <section
-          className={styles.templates}
-          aria-labelledby="template-section-title"
-        >
-          <h2 id="template-section-title">
-            {language === "zh" ? "通用素材模板" : "Generic artwork templates"}
-          </h2>
-          <p className={styles.templateNote}>
-            {language === "zh" ? "仅供样式参考" : "Visual examples only"}
-          </p>
-          <ul className={styles.templateGrid}>
-            {page.assets.map((kind) => (
-              <li className={styles.templateCard} key={kind}>
-                <span className={styles.assetStage}>
-                  <AssetTemplate kind={kind} className={styles.heroAsset} />
-                </span>
-                <span>{templateNames[kind][language]}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <Link className={styles.returnLink} to="/">
+        <span aria-hidden="true">←</span>{" "}
+        {language === "zh" ? "返回吧台" : "Back to bar"}
+      </Link>
     </>
   );
 }
 
 function NotFoundPage({ language }: { language: Language }) {
   return (
-    <section className={styles.emptyPanel} aria-labelledby="page-heading">
+    <>
       <PageHeading>
         {language === "zh" ? "未找到页面" : "Page not found"}
       </PageHeading>
-      <p>
-        {language === "zh"
-          ? "此入口未在当前预览中开放。"
-          : "This route is unavailable in the current preview."}
-      </p>
-      <Link to="/" className={styles.backLink}>
+      <Link className={styles.returnLink} to="/">
+        <span aria-hidden="true">←</span>{" "}
         {language === "zh" ? "返回吧台" : "Back to bar"}
       </Link>
-    </section>
+    </>
   );
 }
 
@@ -293,7 +239,6 @@ export function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
   }, [english, language]);
 
   useEffect(() => {
-    // Route changes are announced through the heading, including back/forward.
     document.getElementById("page-heading")?.focus();
   }, [pathname]);
 
@@ -304,7 +249,7 @@ export function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
           <Link
             className={styles.brand}
             to="/"
-            aria-label={english ? "Homebar DIY — home" : "Homebar DIY — 首页"}
+            aria-label={english ? "Homebar DIY home" : "Homebar DIY 首页"}
           >
             Homebar DIY
           </Link>
@@ -319,13 +264,6 @@ export function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
             </span>
           </button>
         </header>
-        <div className={styles.banner} role="status">
-          <span className={styles.statusMark} aria-hidden="true" />
-          <span>{english ? "Setup required" : "尚未配置"}</span>
-          <span className={styles.bannerDetail}>
-            {english ? "Not connected" : "未连接后端"}
-          </span>
-        </div>
         <main className={styles.main}>
           <Routes>
             <Route path="/" element={<HomePage language={language} />} />
@@ -341,13 +279,14 @@ export function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
         </main>
         <nav
           className={styles.bottomNav}
-          aria-label={english ? "Quick navigation" : "快捷导航"}
+          aria-label={english ? "Main navigation" : "主导航"}
         >
-          {quickNavigation.map((page) => (
+          {navigation.map((page) => (
             <NavLink
               className={({ isActive }) =>
                 `${styles.navLink}${isActive ? ` ${styles.navActive}` : ""}`
               }
+              end={page.path === "/"}
               key={page.path}
               to={page.path}
             >

@@ -13,15 +13,17 @@ function renderShell(path = "/", language: "en" | "zh" = "en") {
 }
 
 describe("M1a unconfigured shell", () => {
-  it("renders navigation and clearly identified generic artwork without calling fetch", () => {
+  it("renders all routes and four generic assets without calling fetch", () => {
     const fetch = vi.fn();
     vi.stubGlobal("fetch", fetch);
     try {
       const html = renderShell();
       expect(html).toContain("Homebar DIY");
-      expect(html).toContain("Setup required");
-      expect(html).toContain("Not connected");
-      expect(html).toContain("Generic artwork only");
+      expect(html).toContain("Bar not configured");
+      expect(html.match(/Bar not configured/g)).toHaveLength(1);
+      for (const asset of ["bottle", "cocktail", "shaker", "ingredient"]) {
+        expect(html).toContain(`data-asset-kind="${asset}"`);
+      }
       for (const route of [
         "/menu",
         "/shelf",
@@ -40,20 +42,20 @@ describe("M1a unconfigured shell", () => {
   });
 
   it.each([
-    ["/menu", "Published recipes"],
-    ["/shelf", "inventory is not connected"],
-    ["/taste", "No recommendations"],
-    ["/mix", "Nothing is mixed"],
-    ["/orders", "No order history"],
-    ["/notebook", "No submissions"],
-    ["/admin", "server-side owner allowlist"],
-    ["/admin/login", "server-side owner allowlist"],
+    ["/menu", "Published drinks and recipes"],
+    ["/shelf", "inventory is connected"],
+    ["/taste", "once recipes are published"],
+    ["/mix", "catalog is available"],
+    ["/orders", "verified guest identity"],
+    ["/notebook", "identity and storage"],
+    ["/admin", "server-verified administrator access"],
+    ["/admin/login", "server-verified administrator access"],
   ])("fails closed on %s", (path, message) => {
     const fetch = vi.fn();
     vi.stubGlobal("fetch", fetch);
     try {
       const html = renderShell(path);
-      expect(html).toContain("Setup required");
+      expect(html).toContain("Bar not configured");
       expect(html).toContain(message);
       expect(html).toContain('href="/"');
       expect(html).not.toContain("<form");
@@ -67,8 +69,9 @@ describe("M1a unconfigured shell", () => {
     "does not expose an enabled business mutation on %s",
     (path) => {
       const html = renderShell(path);
-      expect(html).toContain('disabled=""');
-      expect(html).toContain("Available after configuration");
+      expect(html.match(/<button/g)).toHaveLength(1);
+      expect(html).toContain("Switch to Chinese");
+      expect(html).not.toContain("<form");
       expect(html).not.toContain("<input");
     },
   );
@@ -87,9 +90,11 @@ describe("M1a unconfigured shell", () => {
 
   it("uses accessible active-route indication and a safe unknown route", () => {
     expect(renderShell("/menu")).toContain('aria-current="page"');
+    expect(renderShell("/")).toContain('aria-current="page"');
+    expect(renderShell("/menu").match(/aria-current="page"/g)).toHaveLength(1);
     const unknown = renderShell("/unsupported");
     expect(unknown).toContain("Page not found");
-    expect(unknown).toContain("Setup required");
+    expect(unknown).not.toContain("<form");
     expect(unknown).toContain("Back to bar");
   });
 });
