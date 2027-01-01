@@ -16,3 +16,5 @@ design/private/
 backups/
 supabase/.temp/
 .DS_Store
+
+dist-auth-live*/

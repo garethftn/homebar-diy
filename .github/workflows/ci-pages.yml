@@ -10,6 +10,19 @@ on:
         type: boolean
         required: false
         default: false
+      publish_auth_live:
+        description: "Include the identity-only live GitHub OAuth test page"
+        type: boolean
+        required: false
+        default: false
+      auth_url:
+        description: "Isolated Supabase project HTTPS URL (public)"
+        type: string
+        required: false
+      auth_publishable_key:
+        description: "Supabase publishable client key ONLY (public)"
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -37,13 +50,23 @@ jobs:
       - run: npm run audit:artifact
       - run: npm run audit:repo
       - run: npm run audit:auth-shell
+      - run: npm run audit:auth-live
+      - name: Build explicitly approved identity release
+        if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.publish_auth_live
+        env:
+          HOMEBAR_AUTH_RELEASE_URL: ${{ inputs.auth_url }}
+          HOMEBAR_AUTH_RELEASE_KEY: ${{ inputs.auth_publishable_key }}
+          HOMEBAR_AUTH_DISABLED_SELECTED: ${{ inputs.publish_auth_test }}
+        run: |
+          test "$HOMEBAR_AUTH_DISABLED_SELECTED" != "true"
+          npm run audit:auth-live -- --live
       - name: Lockfile vulnerability audit
         run: npm audit --audit-level=high
       - name: Upload checked build
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:
-          path: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_auth_test && 'dist-auth-test' || 'dist' }}
+          path: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_auth_live && 'dist-auth-live' || github.event_name == 'workflow_dispatch' && inputs.publish_auth_test && 'dist-auth-test' || 'dist' }}
 
   deploy:
     name: deploy-pages
