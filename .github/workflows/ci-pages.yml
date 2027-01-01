@@ -4,6 +4,12 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      publish_auth_test:
+        description: "Include the disabled, static HTTPS test shell (no login)"
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -30,13 +36,14 @@ jobs:
       - run: npm run check
       - run: npm run audit:artifact
       - run: npm run audit:repo
+      - run: npm run audit:auth-shell
       - name: Lockfile vulnerability audit
         run: npm audit --audit-level=high
       - name: Upload checked build
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:
-          path: dist
+          path: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_auth_test && 'dist-auth-test' || 'dist' }}
 
   deploy:
     name: deploy-pages

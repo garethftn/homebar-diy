@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'"
+    />
+    <title>Homebar DIY — 管理员身份验证测试</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, sans-serif;
+        color: #e7e0d2;
+        background: #101315;
+        font-synthesis: none;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+      }
+
+      .frame {
+        width: min(100%, 430px);
+        min-height: 100vh;
+        min-height: 100dvh;
+        margin-inline: auto;
+        display: flex;
+        flex-direction: column;
+        background: #141719;
+      }
+
+      header {
+        padding: 20px;
+        min-height: 60px;
+        font-size: 15px;
+        font-weight: 750;
+        color: #e2b477;
+      }
+
+      main {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        justify-content: center;
+        padding: 24px 20px 60px;
+        gap: 24px;
+      }
+
+      h1 {
+        font-size: 32px;
+        letter-spacing: -0.035em;
+        line-height: 1.2;
+        margin: 0;
+        overflow-wrap: anywhere;
+      }
+
+      .mode {
+        color: #e2b477;
+        font-size: 13px;
+        font-weight: 650;
+        margin: 0 0 10px;
+      }
+
+      .panel {
+        display: grid;
+        gap: 20px;
+        padding: 20px;
+        border: 1px solid #465257;
+        border-radius: 6px;
+        background: #22292d;
+      }
+
+      .status {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+      }
+
+      .dot {
+        width: 9px;
+        height: 9px;
+        flex: 0 0 9px;
+        margin-top: 7px;
+        background: #e2b477;
+      }
+
+      h2 {
+        font-size: 17px;
+        margin: 0 0 6px;
+        line-height: 1.4;
+      }
+
+      .desc {
+        color: #a3ada9;
+        font-size: 14px;
+        line-height: 1.6;
+        margin: 0;
+        overflow-wrap: anywhere;
+      }
+
+      button {
+        min-height: 48px;
+        width: 100%;
+        padding: 10px;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 700;
+        color: #d3c7b5;
+        background: #323b3e;
+        border: 1px solid #465257;
+        border-radius: 4px;
+        cursor: not-allowed;
+      }
+
+      @media (min-width: 431px) {
+        .frame {
+          border-inline: 1px solid #30383b;
+        }
+      }
+
+      @media (max-height: 530px) {
+        main {
+          justify-content: flex-start;
+          padding-bottom: 24px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="frame">
+      <header>Homebar DIY</header>
+      <main>
+        <div>
+          <p class="mode">HTTPS 身份验证测试</p>
+          <h1>管理员登录</h1>
+        </div>
+        <section class="panel" aria-label="登录状态">
+          <div class="status">
+            <span class="dot" aria-hidden="true"></span>
+            <div>
+              <h2>登录尚未开放</h2>
+              <p class="desc">
+                当前仅验证页面访问及布局，不会连接 GitHub 或 Supabase。
+              </p>
+            </div>
+          </div>
+          <button type="button" disabled>使用 GitHub 登录（暂未开放）</button>
+        </section>
+        <p class="desc">
+          不建立登录会话，不读取或修改库存。实际身份验证将另行启用。
+        </p>
+      </main>
+    </div>
+  </body>
+</html>
