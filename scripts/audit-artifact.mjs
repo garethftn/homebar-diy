@@ -16,14 +16,17 @@ if (
   throw new Error("Built Pages paths do not match the repository.");
 }
 const forbidden = [
+  /auth-test\.html|auth-test-assets\/|local-(?:oauth|admin|connect|preview|inventory)\.html/,
   /https?:\/\/[a-z0-9-]+\.supabase\.co\b/i,
   /(?:gh[pousr]_|github_pat_)[a-zA-Z0-9_]{20,}/,
-  /sb_secret_[a-zA-Z0-9_-]{10,}/,
+  /sb_(?:secret|publishable)_[a-zA-Z0-9_-]{10,}/,
   /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
   /eyJ[a-zA-Z0-9_-]{20,}\.[a-zA-Z0-9_-]{20,}\.[a-zA-Z0-9_-]{10,}/,
 ];
 function scan(dir) {
   for (const name of readdirSync(dir)) {
+    if (name === "auth-test.html")
+      throw new Error("Auth test page in visitor artifact");
     const path = join(dir, name);
     const stat = lstatSync(path);
     if (stat.isSymbolicLink())
