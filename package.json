@@ -12,8 +12,8 @@
   "scripts": {
     "dev": "vite",
     "lint": "eslint src scripts vite.config.ts eslint.config.js",
-    "format": "prettier --write src scripts vite.config.ts eslint.config.js index.html release/auth-disabled/auth-test.html release/auth-live/auth-test.html package.json tsconfig.json",
-    "format:check": "prettier --check src scripts vite.config.ts eslint.config.js index.html release/auth-disabled/auth-test.html release/auth-live/auth-test.html package.json tsconfig.json",
+    "format": "prettier --write src scripts vite.config.ts eslint.config.js index.html release/auth-disabled/auth-test.html release/auth-live/auth-test.html release/admin-live/auth-test.html package.json tsconfig.json",
+    "format:check": "prettier --check src scripts vite.config.ts eslint.config.js index.html release/auth-disabled/auth-test.html release/auth-live/auth-test.html release/admin-live/auth-test.html package.json tsconfig.json",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "build": "vite build",
@@ -22,7 +22,8 @@
     "audit:artifact": "node scripts/audit-artifact.mjs",
     "audit:auth-shell": "node scripts/assemble-auth-disabled.mjs",
     "audit:repo": "node scripts/audit-repo.mjs",
-    "audit:auth-live": "node scripts/assemble-auth-live.mjs"
+    "audit:auth-live": "node scripts/assemble-auth-live.mjs",
+    "audit:admin-live": "node scripts/assemble-auth-live.mjs --admin"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.121.0",

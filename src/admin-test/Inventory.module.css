@@ -1,0 +1,219 @@
+.notice {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 9px 0 18px;
+}
+.intro {
+  padding: 18px 0;
+}
+.intro h2 {
+  font-size: 21px;
+}
+.intro p {
+  line-height: 1.6;
+  color: var(--muted);
+}
+.introArt {
+  --asset-size: 90px;
+}
+.file,
+.search {
+  display: grid;
+  gap: 7px;
+  font-size: 13px;
+  margin: 16px 0;
+}
+.file input,
+.search input,
+.listHead select {
+  font: inherit;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+}
+.summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 14px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.summary div {
+  display: grid;
+  gap: 4px;
+}
+.summary strong {
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+}
+.summary span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 14px 0;
+}
+.filters button,
+.grade button,
+.actions button,
+.reset {
+  font: inherit;
+  cursor: pointer;
+  min-height: 44px;
+  border: 1px solid var(--border);
+  color: var(--text);
+  background: var(--surface);
+  border-radius: 5px;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+.filters button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.listHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.listHead label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.listHead select {
+  width: auto;
+  max-width: 155px;
+}
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.list > li {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+.itemHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.icon {
+  --asset-size: 42px;
+  flex-shrink: 0;
+}
+.itemName {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+.itemName small,
+.pending {
+  font-size: 12px;
+  color: var(--muted);
+}
+.pending {
+  flex-shrink: 0;
+}
+.grade {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.grade button[data-status="full"][aria-pressed="true"] {
+  color: #b6dfbc;
+  background: #253e2c;
+  border-color: #91c49a;
+}
+.grade button[data-status="low"][aria-pressed="true"] {
+  color: #f0c484;
+  background: #402f1d;
+  border-color: #e2b477;
+}
+.grade button[data-status="out"][aria-pressed="true"] {
+  color: #f5b2b0;
+  background: #432929;
+  border-color: #e4a4a2;
+}
+.reset {
+  margin-top: 16px;
+  background: transparent;
+  color: var(--accent);
+  border: 0;
+  padding-inline: 0;
+}
+.actions {
+  position: sticky;
+  bottom: 0;
+  padding: 12px 20px max(10px, env(safe-area-inset-bottom));
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+}
+.actionRow {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 8px;
+}
+.actions .primary {
+  background: var(--accent);
+  color: #20170f;
+  border-color: var(--accent);
+  font-weight: 700;
+}
+.actions button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.actions p {
+  font-size: 12px;
+  line-height: 1.4;
+  margin: 8px 0 0;
+  color: var(--muted);
+}
+.filters button:focus-visible,
+.grade button:focus-visible,
+.actions button:focus-visible,
+.reset:focus-visible,
+.search input:focus-visible,
+.file input:focus-visible,
+.listHead select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.exit {
+  min-height: 44px;
+  color: var(--accent);
+  background: transparent;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.exit:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.grade button:disabled:not([aria-pressed="true"]),
+.filters button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

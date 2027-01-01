@@ -19,7 +19,7 @@ const labels = {
     },
     login: "使用 GitHub 登录",
     logout: "退出登录",
-    note: "仅限已授权的身份验证测试。首次登录可能创建账号；管理员权限另行授权。库存及其他业务接口仍未开放。",
+    note: "仅限已授权的身份验证测试。首次登录可能创建账号；管理员权限另行授权。此页面不调用库存或其他业务接口。",
   },
   en: {
     title: "Admin sign-in",
@@ -36,7 +36,7 @@ const labels = {
     },
     login: "Sign in with GitHub",
     logout: "Sign out",
-    note: "Authorized identity testing only. First sign-in may create an account; administrator access is separate. Business interfaces remain closed.",
+    note: "Authorized identity testing only. First sign-in may create an account; administrator access is separate. This page does not call inventory or other business interfaces.",
   },
 } satisfies Record<
   string,
