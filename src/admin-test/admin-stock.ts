@@ -1,3 +1,4 @@
+import { validIntake, type Intake } from "./intake-model";
 import { createOAuthClient } from "../auth-test/oauth-flow";
 import { stockStates, type StockStatus } from "./stock-model";
 
@@ -40,13 +41,27 @@ export function createAdminStockService(
     },
     eligible,
     async list(after: string | null = null) {
-      const { data, error } = await rpc.rpc("admin_inventory_list", {
+      const { data, error } = await rpc.rpc("admin_inventory_list_v2", {
         p_after: after,
         p_limit: 100,
       });
       if (error)
         throw Error(error.code === "42501" ? "ADMIN_REQUIRED" : "READ_FAILED");
       return parseStockRows(data);
+    },
+    async create(input: Intake) {
+      if (!validIntake(input)) throw Error("INVALID_INPUT");
+      const { data, error } = await rpc.rpc("admin_create_inventory", input);
+      if (error)
+        throw Error(
+          error.code === "42501"
+            ? "ADMIN_REQUIRED"
+            : error.code === "40001"
+              ? "STOCK_CONFLICT"
+              : "SAVE_FAILED",
+        );
+      if (data !== input.p_id) throw Error("SAVE_FAILED");
+      return data as string;
     },
     async update(row: StockRow, status: StockStatus) {
       if (!stockStates.includes(status)) throw Error("INVALID_INPUT");

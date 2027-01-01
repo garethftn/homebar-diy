@@ -72,7 +72,7 @@ describe("restricted SDK RPC adapter", () => {
     expect(schema).toHaveBeenCalledWith("homebar_client");
     expect(rpc.mock.calls).toEqual([
       ["inventory_admin_eligibility"],
-      ["admin_inventory_list", { p_after: null, p_limit: 100 }],
+      ["admin_inventory_list_v2", { p_after: null, p_limit: 100 }],
       [
         "admin_set_inventory_stock",
         { p_id: row.id, p_revision: 1, p_status: "low" },
@@ -101,4 +101,33 @@ describe("restricted SDK RPC adapter", () => {
     });
     await expect(service().update(row, "low")).rejects.toThrow("SAVE_FAILED");
   });
+});
+
+it("maps intake to one restricted RPC and verifies exact receipt", async () => {
+  const input = {
+    p_id: row.id,
+    p_slug: "sample",
+    p_type_zh: "样例",
+    p_type_en: "Sample",
+    p_category: "juice",
+    p_base_unit: "ml",
+    p_name_zh: "样例",
+    p_name_en: "Sample",
+    p_brand: null,
+    p_quantity: 2,
+    p_unit: "bottle" as const,
+    p_package_ml: 500,
+    p_status: "full" as const,
+  };
+  const s = service();
+  rpc
+    .mockResolvedValueOnce({ data: row.id, error: null })
+    .mockResolvedValueOnce({ data: "different", error: null });
+  expect(await s.create(input)).toBe(row.id);
+  expect(rpc).toHaveBeenCalledWith("admin_create_inventory", input);
+  await expect(s.create(input)).rejects.toThrow("SAVE_FAILED");
+  await expect(s.create({ ...input, p_quantity: -1 })).rejects.toThrow(
+    "INVALID_INPUT",
+  );
+  expect(rpc).toHaveBeenCalledTimes(2);
 });

@@ -10,6 +10,9 @@ export type StockRow = {
   stock_status: StockStatus;
   revision: number;
   updated_at: string;
+  recorded_quantity?: number | null;
+  recorded_unit?: string | null;
+  package_ml?: number | null;
 };
 export function parseStockRows(data: unknown): StockRow[] {
   if (!Array.isArray(data) || data.length > 100) throw Error("INVALID_DATA");
@@ -31,7 +34,38 @@ export function parseStockRows(data: unknown): StockRow[] {
       !Number.isFinite(Date.parse(r.updated_at))
     )
       throw Error("INVALID_DATA");
+    const q = r.recorded_quantity,
+      u = r.recorded_unit,
+      cap = r.package_ml;
+    const hasAmount = q !== undefined || u !== undefined || cap !== undefined;
+    if (
+      hasAmount &&
+      !(
+        (q === null && u === null && cap === null) ||
+        (typeof q === "number" &&
+          Number.isFinite(q) &&
+          q > 0 &&
+          q <= 1000000 &&
+          typeof u === "string" &&
+          ["bottle", "ml", "g", "piece"].includes(u) &&
+          (!["bottle", "piece"].includes(u) || Number.isInteger(q)) &&
+          (cap === null ||
+            (u === "bottle" &&
+              typeof cap === "number" &&
+              Number.isInteger(cap) &&
+              cap >= 1 &&
+              cap <= 100000)))
+      )
+    )
+      throw Error("INVALID_DATA");
     return {
+      ...(hasAmount
+        ? {
+            recorded_quantity: q as number | null,
+            recorded_unit: u as string | null,
+            package_ml: cap as number | null,
+          }
+        : {}),
       id: r.id,
       name_zh: r.name_zh,
       name_en: r.name_en,

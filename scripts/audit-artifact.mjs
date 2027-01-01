@@ -16,6 +16,7 @@ if (
   throw new Error("Built Pages paths do not match the repository.");
 }
 const forbidden = [
+  /admin_create_inventory|admin_inventory_list_v2|admin-preview\/index\.html/,
   /auth-test\.html|auth-test-assets\/|local-(?:oauth|admin|connect|preview|inventory)\.html/,
   /https?:\/\/[a-z0-9-]+\.supabase\.co\b/i,
   /(?:gh[pousr]_|github_pat_)[a-zA-Z0-9_]{20,}/,

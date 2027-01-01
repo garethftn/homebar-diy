@@ -1,8 +1,10 @@
+import { validIntake, type Intake } from "./intake-model";
 import { parseStockRows, type StockRow } from "./stock-model";
 import { stockStates, type StockStatus } from "./stock-model";
 import type { LoginState } from "../auth-test/identity-login";
 
 export type StockService = {
+  create?(input: Intake): Promise<string>;
   eligible(): Promise<boolean>;
   list(after?: string | null): Promise<StockRow[]>;
   update(row: StockRow, grade: StockStatus): Promise<StockRow>;
@@ -17,7 +19,8 @@ export type StockState = {
   phase: "locked" | "checking" | "denied" | "ready" | "saving" | "error";
   rows: readonly StockRow[];
   more: boolean;
-  message: "" | "saved" | "conflict" | "unconfirmed" | "unavailable";
+  message:
+    "" | "saved" | "created" | "conflict" | "unconfirmed" | "unavailable";
 };
 const blank = (
   phase: StockState["phase"],
@@ -156,6 +159,58 @@ export function createAdminWorkspace(
       if (current(token)) busy = false;
     }
   }
+  async function create(input: Intake) {
+    if (
+      stopped ||
+      !canRead() ||
+      busy ||
+      identity.getState() !== "verified" ||
+      state.phase !== "ready" ||
+      !validIntake(input)
+    )
+      return false;
+    const previous = state;
+    const token = ++epoch;
+    busy = true;
+    publish({ ...previous, phase: "saving", message: "" });
+    try {
+      const service = getService();
+      const permitted = await service.eligible();
+      if (!current(token)) return false;
+      if (!permitted) {
+        clear("denied");
+        return false;
+      }
+      if (!service.create || (await service.create(input)) !== input.p_id)
+        throw Error("INVALID_RECEIPT");
+      if (!current(token)) return false;
+      const permittedAgain = await service.eligible();
+      if (!current(token)) return false;
+      if (!permittedAgain) {
+        clear("denied");
+        return false;
+      }
+      const page = parseStockRows(await service.list(null));
+      if (!current(token)) return false;
+      for (let index = 1; index < page.length; index++)
+        if (page[index]!.id.toLowerCase() <= page[index - 1]!.id.toLowerCase())
+          throw Error("INVALID_PAGE");
+      if (!page.some((r) => r.id === input.p_id) && page.length < 100)
+        throw Error("INVALID_RECEIPT");
+      publish({
+        phase: "ready",
+        rows: page,
+        more: page.length === 100,
+        message: "created",
+      });
+      return true;
+    } catch (error) {
+      fail(error, token, true);
+      return false;
+    } finally {
+      if (current(token)) busy = false;
+    }
+  }
   function sync() {
     if (identity.getState() !== "verified") clear("locked");
     else if (state.phase === "locked") void load();
@@ -173,6 +228,7 @@ export function createAdminWorkspace(
     refresh: () => load(),
     loadMore: () => load(true),
     update,
+    create,
     lock: () => clear("locked"),
     dispose() {
       stopped = true;
