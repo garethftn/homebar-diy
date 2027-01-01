@@ -164,13 +164,17 @@ for (const file of staged.keys()) {
       containsConfig = true;
     const names = [
       "inventory_admin_eligibility",
-      "admin_inventory_list",
+      "admin_inventory_list_v2",
+      "admin_create_inventory",
       "admin_set_inventory_stock",
     ];
     if (
       admin
-        ? !names.every((name) => body.includes(name))
-        : names.some((name) => body.includes(name))
+        ? !names.every((name) => body.includes(name)) ||
+          /\badmin_inventory_list\b/.test(body) ||
+          body.includes("Fixture custom")
+        : names.some((name) => body.includes(name)) ||
+          /\badmin_inventory_list\b/.test(body)
     )
       throw Error("Unexpected stock RPC set");
   }

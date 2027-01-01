@@ -12,8 +12,8 @@
   "scripts": {
     "dev": "vite",
     "lint": "eslint src scripts vite.config.ts eslint.config.js",
-    "format": "prettier --write src scripts vite.config.ts eslint.config.js index.html release/auth-disabled/auth-test.html release/auth-live/auth-test.html release/admin-live/auth-test.html package.json tsconfig.json",
-    "format:check": "prettier --check src scripts vite.config.ts eslint.config.js index.html release/auth-disabled/auth-test.html release/auth-live/auth-test.html release/admin-live/auth-test.html package.json tsconfig.json",
+    "format": "prettier --write src scripts vite.config.ts eslint.config.js index.html release/auth-disabled/auth-test.html release/auth-live/auth-test.html release/admin-live/auth-test.html release/admin-preview/index.html package.json tsconfig.json",
+    "format:check": "prettier --check src scripts vite.config.ts eslint.config.js index.html release/auth-disabled/auth-test.html release/auth-live/auth-test.html release/admin-live/auth-test.html release/admin-preview/index.html package.json tsconfig.json",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "build": "vite build",

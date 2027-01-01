@@ -1,17 +1,24 @@
+import { IntakeForm } from "./IntakeForm";
 import { useState, useSyncExternalStore } from "react";
 import shell from "../app/App.module.css";
 import styles from "./Inventory.module.css";
 import { AssetTemplate } from "../app/AssetTemplate";
 import { searchStock } from "./stock-model";
 import { stockStates } from "./stock-model";
-import type { prepareHostedAdminWorkspace } from "./hosted-admin-workspace";
+import type { createAdminWorkspace, Identity } from "./admin-workspace";
 import authStyles from "../auth-test/OAuthTest.module.css";
 
 export function AdminStock({
   controller,
+  preview = false,
 }: {
-  controller: ReturnType<typeof prepareHostedAdminWorkspace>;
+  controller: {
+    identity: Identity;
+    workspace: ReturnType<typeof createAdminWorkspace>;
+  };
+  preview?: boolean;
 }) {
+  const [adding, setAdding] = useState(false);
   const [zh, setZh] = useState(true);
   const [query, setQuery] = useState("");
   const [restock, setRestock] = useState(false);
@@ -47,6 +54,7 @@ export function AdminStock({
   const visible = searchStock(rows, query, restock);
   const feedback = {
     "": "",
+    created: t("商品已保存", "Item saved"),
     saved: t("库存已确认更新", "Stock update confirmed"),
     conflict: t(
       "库存已被修改，刷新后再试。",
@@ -73,10 +81,12 @@ export function AdminStock({
         <main className={shell.main}>
           <h1 className={shell.pageTitle}>{t("库存管理", "Manage stock")}</h1>
           <p className={styles.notice}>
-            {t(
-              "隔离云端测试 · 仅限已授权管理员，暂不导入真实库存。",
-              "Isolated cloud test · approved owner only; no real inventory imported.",
-            )}
+            {preview
+              ? t("本地虚拟数据 · 不连接云端", "Local synthetic data · offline")
+              : t(
+                  "隔离云端测试 · 仅限已授权管理员，暂不导入真实库存。",
+                  "Isolated cloud test · approved owner only; no real inventory imported.",
+                )}
           </p>
           {identity !== "verified" ? (
             <section className={authStyles.panel}>
@@ -96,7 +106,9 @@ export function AdminStock({
                     disabled={!canLogin}
                     onClick={() => void controller.identity.login()}
                   >
-                    {t("使用 GitHub 登录", "Sign in with GitHub")}
+                    {preview
+                      ? t("模拟管理员登录", "Simulate owner sign-in")
+                      : t("使用 GitHub 登录", "Sign in with GitHub")}
                   </button>
                 )}
               </div>
@@ -112,6 +124,7 @@ export function AdminStock({
                 <button
                   className={styles.exit}
                   onClick={() => {
+                    setAdding(false);
                     setQuery("");
                     setRestock(false);
                     void controller.identity.logout();
@@ -147,6 +160,30 @@ export function AdminStock({
               )}
               {active && (
                 <>
+                  {adding ? (
+                    <IntakeForm
+                      zh={zh}
+                      busy={phase === "saving"}
+                      cancel={() => setAdding(false)}
+                      save={async (input) => {
+                        const ok = await controller.workspace.create(input);
+                        setAdding(false);
+                        if (ok) {
+                          setQuery("");
+                          setRestock(false);
+                        }
+                        return ok;
+                      }}
+                    />
+                  ) : (
+                    <button
+                      className={styles.addButton}
+                      disabled={phase !== "ready"}
+                      onClick={() => setAdding(true)}
+                    >
+                      {t("＋ 新增商品", "＋ Add item")}
+                    </button>
+                  )}
                   <div className={styles.summary}>
                     {stockStates.map((s) => (
                       <div key={s}>
@@ -210,6 +247,8 @@ export function AdminStock({
                             <small>
                               {row.brand ? `${row.brand} · ` : ""}
                               {labels[row.stock_status]}
+                              {row.recorded_quantity != null &&
+                                ` · ${row.recorded_quantity} ${zh ? (({ bottle: "瓶", ml: "ml", g: "g", piece: "个" } as Record<string, string>)[row.recorded_unit ?? ""] ?? "") : row.recorded_unit} ${row.package_ml != null ? `× ${row.package_ml} ml` : ""}`}
                             </small>
                           </div>
                         </div>

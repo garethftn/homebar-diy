@@ -197,3 +197,104 @@ describe("admin workspace authorization and inventory state", () => {
     expect(h.controller.getState()).toMatchObject({ more: false, rows: page });
   });
 });
+
+describe("P0 intake", () => {
+  const input = {
+    p_id: row.id,
+    p_slug: "sample-juice",
+    p_type_zh: "示例果汁",
+    p_type_en: "Sample juice",
+    p_category: "juice",
+    p_base_unit: "ml",
+    p_name_zh: "样例",
+    p_name_en: "Sample",
+    p_brand: null,
+    p_quantity: 2,
+    p_unit: "bottle" as const,
+    p_package_ml: 500,
+    p_status: "full" as const,
+  };
+  it("does not construct service or create before authorization", async () => {
+    const create = vi.fn(async () => input.p_id);
+    const h = harness({ create });
+    expect(await h.controller.create(input)).toBe(false);
+    expect(create).not.toHaveBeenCalled();
+    expect(h.factory).not.toHaveBeenCalled();
+  });
+  it("requires a fresh owner check, skips unauthorized creation", async () => {
+    let allowed = true;
+    const create = vi.fn(async () => input.p_id);
+    const h = harness({ eligible: vi.fn(async () => allowed), create });
+    await loaded(h);
+    allowed = false;
+    expect(await h.controller.create(input)).toBe(false);
+    expect(create).not.toHaveBeenCalled();
+    expect(h.controller.getState().phase).toBe("denied");
+  });
+  it("from empty stock, waits for receipt and loads server rows", async () => {
+    const d = deferred<string>();
+    const create = vi.fn(() => d.promise);
+    const list = vi
+      .fn()
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([
+        {
+          ...row,
+          recorded_quantity: 2,
+          recorded_unit: "bottle",
+          package_ml: 500,
+        },
+      ]);
+    const h = harness({ create, list });
+    await loaded(h);
+    const pending = h.controller.create(input);
+    await vi.waitFor(() => expect(create).toHaveBeenCalledTimes(1));
+    expect(h.controller.getState().rows).toEqual([]);
+    expect(await h.controller.create(input)).toBe(false);
+    d.resolve(input.p_id);
+    expect(await pending).toBe(true);
+    expect(h.controller.getState()).toMatchObject({
+      phase: "ready",
+      message: "created",
+      rows: [{ recorded_quantity: 2 }],
+    });
+  });
+  it("unknown receipt clears data and does not retry", async () => {
+    const create = vi.fn(async () => "not-a-receipt");
+    const h = harness({ create });
+    await loaded(h);
+    expect(await h.controller.create(input)).toBe(false);
+    expect(h.controller.getState()).toMatchObject({
+      phase: "error",
+      message: "unconfirmed",
+      rows: [],
+    });
+    expect(create).toHaveBeenCalledTimes(1);
+  });
+  it("ignores receipt after logout", async () => {
+    const d = deferred<string>();
+    const h = harness({ create: vi.fn(() => d.promise) });
+    await loaded(h);
+    const pending = h.controller.create(input);
+    await vi.waitFor(() => expect(h.service.create).toHaveBeenCalled());
+    await h.identity.logout();
+    d.resolve(input.p_id);
+    expect(await pending).toBe(false);
+    expect(h.controller.getState()).toMatchObject({
+      phase: "locked",
+      rows: [],
+    });
+  });
+  it.each([0, -1, 1.5, NaN, Infinity, 1000001])(
+    "rejects invalid bottle count %s",
+    async (q) => {
+      const create = vi.fn(async () => input.p_id);
+      const h = harness({ create });
+      await loaded(h);
+      expect(await h.controller.create({ ...input, p_quantity: q })).toBe(
+        false,
+      );
+      expect(create).not.toHaveBeenCalled();
+    },
+  );
+});
