@@ -51,6 +51,8 @@ export function createIdentityLogin(options: Options) {
   let state: LoginState = options.enabled && validRoute ? "ready" : "disabled";
   let service: IdentityService | undefined;
   let initialized = false;
+  let generation = 0;
+  let cleaning = false;
   const listeners = new Set<() => void>();
   function update(next: LoginState) {
     state = next;
@@ -62,6 +64,7 @@ export function createIdentityLogin(options: Options) {
   async function cleanup(next: LoginState) {
     // Remove the UI intent first. Never leave a verified UI state after a failed
     // check or logout. SDK logout is local scope; it cannot revoke old JWTs.
+    cleaning = true;
     let failed = false;
     try {
       storage.removeItem(key);
@@ -73,6 +76,7 @@ export function createIdentityLogin(options: Options) {
     } catch {
       failed = true;
     }
+    cleaning = false;
     update(failed ? "logout_failed" : next);
   }
   return {
@@ -83,9 +87,19 @@ export function createIdentityLogin(options: Options) {
         listeners.delete(listener);
       };
     },
+    invalidate() {
+      ++generation;
+      try {
+        storage.removeItem(key);
+      } catch {
+        /* remain locked */
+      }
+      if (state !== "disabled" && !cleaning) update("signed_out");
+    },
     async initialize() {
       if (initialized) return;
       initialized = true;
+      const token = generation;
       if (!validRoute) return;
       try {
         const callback = consumeOAuthCallback(
@@ -121,6 +135,7 @@ export function createIdentityLogin(options: Options) {
           callback.kind === "code"
             ? await getService().exchange(callback)
             : await getService().verifiedGithubSignIn();
+        if (token !== generation) return;
         if (!verified) {
           await cleanup("denied");
           return;
@@ -128,7 +143,7 @@ export function createIdentityLogin(options: Options) {
         storage.setItem(key, "verified");
         update("verified");
       } catch {
-        await cleanup("failed");
+        if (token === generation) await cleanup("failed");
       }
     },
     async login() {
@@ -137,12 +152,13 @@ export function createIdentityLogin(options: Options) {
         !["ready", "failed", "denied", "signed_out"].includes(state)
       )
         return;
+      const token = ++generation;
       update("redirecting");
       try {
         storage.setItem(key, `pending:${now()}`);
         await getService().login();
       } catch {
-        await cleanup("failed");
+        if (token === generation) await cleanup("failed");
       }
     },
     async logout() {

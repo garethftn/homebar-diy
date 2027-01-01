@@ -155,3 +155,19 @@ describe("identity-only live login controller, synthetic service", () => {
     expect(f.controller.getState()).toBe("signed_out");
   });
 });
+
+it("external sign-out invalidates an in-flight identity check", async () => {
+  const f = fixture("", true, "verified");
+  let finish!: (value: boolean) => void;
+  f.service.verifiedGithubSignIn.mockReturnValueOnce(
+    new Promise<boolean>((resolve) => {
+      finish = resolve;
+    }),
+  );
+  const checking = f.controller.initialize();
+  f.controller.invalidate();
+  finish(true);
+  await checking;
+  expect(f.controller.getState()).toBe("signed_out");
+  expect(f.data.has(key)).toBe(false);
+});

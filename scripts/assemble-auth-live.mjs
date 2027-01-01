@@ -1,4 +1,4 @@
-// Build the standalone identity-only page; normal visitor artifact stays immutable.
+// Build a standalone approved test page; normal visitor artifact stays immutable.
 import {
   cpSync,
   existsSync,
@@ -14,8 +14,11 @@ import { execFileSync } from "node:child_process";
 import { build } from "vite";
 import react from "@vitejs/plugin-react";
 
-const live = process.argv[2] === "--live";
-if (process.argv.length !== (live ? 3 : 2)) throw Error("Unexpected arguments");
+const args = process.argv.slice(2);
+const live = args.includes("--live");
+const admin = args.includes("--admin");
+if (args.length !== Number(live) + Number(admin))
+  throw Error("Unexpected arguments");
 const repository = process.env.GITHUB_REPOSITORY ?? "example/homebar-diy";
 const match = /^([A-Za-z0-9-]+)\/([A-Za-z0-9_.-]+)$/.exec(repository);
 if (!match || [".", ".."].includes(match[2])) throw Error("Invalid repository");
@@ -37,16 +40,14 @@ if (
 )
   throw Error("Invalid identity release public configuration");
 const url = rawUrl.replace(/\/$/, "");
-const stage = resolve(
-  live ? "dist-auth-live-stage" : "dist-auth-live-check-stage",
-);
-const output = live ? "dist-auth-live" : "dist-auth-live-check";
+const output = `dist-auth-live${admin ? "-admin" : ""}${live ? "" : "-check"}`;
+const stage = resolve(`${output}-stage`);
 if (existsSync(stage) || existsSync(output))
   throw Error("Identity output already exists");
 execFileSync(process.execPath, ["scripts/audit-artifact.mjs"], {
   stdio: "inherit",
 });
-const root = resolve("release/auth-live");
+const root = resolve(admin ? "release/admin-live" : "release/auth-live");
 await build({
   configFile: false,
   root,
@@ -161,6 +162,17 @@ for (const file of staged.keys()) {
     jsGzip += gzipSync(data).length;
     if (body.includes(url) && body.includes(key) && body.includes(redirect))
       containsConfig = true;
+    const names = [
+      "inventory_admin_eligibility",
+      "admin_inventory_list",
+      "admin_set_inventory_stock",
+    ];
+    if (
+      admin
+        ? !names.every((name) => body.includes(name))
+        : names.some((name) => body.includes(name))
+    )
+      throw Error("Unexpected stock RPC set");
   }
   if (file.endsWith(".css")) cssGzip += gzipSync(data).length;
   const remaining = body.replaceAll(url, "").replaceAll(key, "");
@@ -189,5 +201,5 @@ if (after.size !== before.size + staged.size)
 for (const [p, h] of [...before, ...staged])
   if (after.get(p) !== h) throw Error("Artifact byte mismatch");
 console.log(
-  `Identity test audited: ${jsGzip} gzip JS bytes, ${cssGzip} gzip CSS bytes; ${before.size} unchanged visitor files, ${staged.size} identity-only files. ${live ? "Explicit release build" : "Synthetic-only CI build"}.`,
+  `${admin ? "Admin stock" : "Identity"} test audited: ${jsGzip} gzip JS bytes, ${cssGzip} gzip CSS bytes; ${before.size} unchanged visitor files, ${staged.size} identity-only files. ${live ? "Explicit release build" : "Synthetic-only CI build"}.`,
 );
