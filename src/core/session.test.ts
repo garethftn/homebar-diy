@@ -3,6 +3,7 @@ import {
   available,
   demoGuestId,
   newParty,
+  summarizePreparation,
   transitionParty,
   usedQuota,
   type Command,
@@ -291,5 +292,74 @@ describe("isolated gathering demonstration", () => {
         reason: "demo-unable",
       }).orders[0],
     ).toMatchObject({ phase: "cancelled", reason: "demo-unable" });
+  });
+});
+
+describe("simulated preorder preparation", () => {
+  it("aggregates snapshot demand, keeps unknown quantities and does not invent shortage amounts", () => {
+    const quantities = [30, 120];
+    const currentRecipes = [
+      { ...recipes[0]!, amounts: quantities },
+      {
+        id: "r2",
+        name_zh: "演示果汁",
+        name_en: "Demo juice",
+        ingredients: ["juice", "garnish"],
+        amounts: [80],
+      },
+    ];
+    const withOrder = (party: Party, recipeId: string) => {
+      const result = transitionParty(
+        party,
+        { ...reserve, recipeId },
+        currentRecipes,
+        empty,
+      );
+      if (!result.ok) throw Error(result.error);
+      return result.party;
+    };
+    let p = withOrder(scheduled(), "r1");
+    p = withOrder(p, "r1");
+    p = withOrder(p, "r2");
+    expect(p.orders[0]?.recipe.amounts).not.toBe(quantities);
+    quantities[0] = 50;
+    p = withOrder(p, "r1");
+    const summary = summarizePreparation(p, empty);
+    expect(summary.outstanding).toBe(4);
+    expect(summary.drinks.map((d) => [d.recipe.id, d.cups])).toEqual([
+      ["r1", 2],
+      ["r2", 1],
+      ["r1", 1],
+    ]);
+    expect(summary.ingredients).toEqual([
+      { id: "juice", knownMl: 190, hasUnknown: false, grade: "full" },
+      { id: "soda", knownMl: 360, hasUnknown: false, grade: "out" },
+      { id: "garnish", knownMl: 0, hasUnknown: true, grade: "out" },
+    ]);
+    expect(summary.completed).toBe(0);
+    expect(summarizePreparation(p, ready).ingredients[1]?.grade).toBe("low");
+    expect(empty).toEqual({ juice: "full" });
+  });
+
+  it("keeps accepted preorder demand, removes cancelled/completed and excludes live/manual", () => {
+    let p = next(scheduled(), reserve);
+    p = next(p, reserve);
+    p = next(p, reserve);
+    p = next(p, { type: "cancel", actor: "guest", orderId: p.orders[2]!.id });
+    p = next(p, { type: "open", actor: "owner" });
+    expect(p.orders[0]?.preorder).toBe(true);
+    expect(p.orders[0]?.phase).toBe("accepted");
+    expect(summarizePreparation(p, ready).outstanding).toBe(2);
+    p = next(p, { type: "complete", actor: "owner", orderId: p.orders[0]!.id });
+    p = next(p, reserve);
+    p = next(p, { ...reserve, actor: "owner" });
+    expect(summarizePreparation(p, ready)).toMatchObject({
+      outstanding: 1,
+      completed: 1,
+      ingredients: [
+        { id: "juice", knownMl: 0, hasUnknown: true },
+        { id: "soda", knownMl: 0, hasUnknown: true },
+      ],
+    });
   });
 });
