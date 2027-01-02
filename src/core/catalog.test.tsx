@@ -220,6 +220,18 @@ describe("refined menu and DIY", () => {
     expect(orderButton(preorder, "Preorder · Gin &amp; tonic")).not.toContain(
       "disabled",
     );
+    for (const markup of [html, preorder]) {
+      const cards = [...markup.matchAll(/<article[^>]*>(.*?)<\/article>/gs)];
+      expect(cards).toHaveLength(demoRecipes.length);
+      for (const card of cards) {
+        expect(card[1]).toMatch(
+          /<h2>[^<]+<\/h2><button[^>]*aria-label="(?:Order|Preorder) · [^"]+"/,
+        );
+        expect(
+          card[1]!.match(/<button[^>]*aria-label="(?:Order|Preorder) · /g),
+        ).toHaveLength(1);
+      }
+    }
     expect(enabled).not.toHaveBeenCalled();
   });
   it("stores bounded, deduplicated memory history and renders previously revealed mixes", () => {
