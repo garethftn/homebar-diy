@@ -1,10 +1,9 @@
 import { IntakeForm } from "./IntakeForm";
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import shell from "../app/App.module.css";
 import styles from "./Inventory.module.css";
-import { AssetTemplate } from "../app/AssetTemplate";
-import { searchStock } from "./stock-model";
-import { stockStates } from "./stock-model";
+import { ShelfView, StockGradeButtons } from "../core/Shelf";
+import type { StockRow } from "./stock-model";
 import type { createAdminWorkspace, Identity } from "./admin-workspace";
 import authStyles from "../auth-test/OAuthTest.module.css";
 
@@ -18,10 +17,7 @@ export function AdminStock({
   };
   preview?: boolean;
 }) {
-  const [adding, setAdding] = useState(false);
   const [zh, setZh] = useState(true);
-  const [query, setQuery] = useState("");
-  const [restock, setRestock] = useState(false);
   const identity = useSyncExternalStore(
     controller.identity.subscribe,
     controller.identity.getState,
@@ -33,9 +29,6 @@ export function AdminStock({
     controller.workspace.getState,
   );
   const t = (a: string, b: string) => (zh ? a : b);
-  const labels = zh
-    ? { full: "充足", low: "少量", out: "无货" }
-    : { full: "Full", low: "Low", out: "Out" };
   const canLogin = ["ready", "denied", "failed", "signed_out"].includes(
     identity,
   );
@@ -51,7 +44,6 @@ export function AdminStock({
     logout_failed: t("退出未完成，请重试", "Sign-out incomplete. Try again."),
   };
   const active = phase === "ready" || phase === "saving";
-  const visible = searchStock(rows, query, restock);
   const feedback = {
     "": "",
     created: t("商品已保存", "Item saved"),
@@ -79,7 +71,9 @@ export function AdminStock({
           </button>
         </header>
         <main className={shell.main}>
-          <h1 className={shell.pageTitle}>{t("库存管理", "Manage stock")}</h1>
+          {(!active || identity !== "verified") && (
+            <h1 className={shell.pageTitle}>{t("我的酒架", "My shelf")}</h1>
+          )}
           <p className={styles.notice}>
             {preview
               ? t("本地虚拟数据 · 不连接云端", "Local synthetic data · offline")
@@ -124,9 +118,6 @@ export function AdminStock({
                 <button
                   className={styles.exit}
                   onClick={() => {
-                    setAdding(false);
-                    setQuery("");
-                    setRestock(false);
                     void controller.identity.logout();
                   }}
                 >
@@ -159,141 +150,13 @@ export function AdminStock({
                 </div>
               )}
               {active && (
-                <>
-                  {adding ? (
-                    <IntakeForm
-                      zh={zh}
-                      busy={phase === "saving"}
-                      cancel={() => setAdding(false)}
-                      save={async (input) => {
-                        const ok = await controller.workspace.create(input);
-                        setAdding(false);
-                        if (ok) {
-                          setQuery("");
-                          setRestock(false);
-                        }
-                        return ok;
-                      }}
-                    />
-                  ) : (
-                    <button
-                      className={styles.addButton}
-                      disabled={phase !== "ready"}
-                      onClick={() => setAdding(true)}
-                    >
-                      {t("＋ 新增商品", "＋ Add item")}
-                    </button>
-                  )}
-                  <div className={styles.summary}>
-                    {stockStates.map((s) => (
-                      <div key={s}>
-                        <strong>
-                          {rows.filter((r) => r.stock_status === s).length}
-                        </strong>
-                        <span>{labels[s]}</span>
-                      </div>
-                    ))}
-                  </div>
-                  <label className={styles.search}>
-                    {t("搜索原料或品牌", "Search ingredient or brand")}
-                    <input
-                      type="search"
-                      value={query}
-                      onChange={(e) => setQuery(e.currentTarget.value)}
-                    />
-                  </label>
-                  <div className={styles.filters}>
-                    <button
-                      aria-pressed={!restock}
-                      onClick={() => setRestock(false)}
-                    >
-                      {t("全部", "All")}
-                    </button>
-                    <button
-                      aria-pressed={restock}
-                      onClick={() => setRestock(true)}
-                    >
-                      {t("需补货", "Restock")}
-                    </button>
-                    <button
-                      disabled={phase === "saving"}
-                      onClick={() => void controller.workspace.refresh()}
-                    >
-                      {t("刷新", "Refresh")}
-                    </button>
-                  </div>
-                  {more && (
-                    <p className={styles.notice}>
-                      {t(
-                        "计数和搜索仅包含已加载记录。",
-                        "Counts and search cover loaded records only.",
-                      )}
-                    </p>
-                  )}
-                  <ul className={styles.list}>
-                    {visible.map((row) => (
-                      <li key={row.id}>
-                        <div className={styles.itemHead}>
-                          <AssetTemplate
-                            kind={
-                              row.category === "spirit"
-                                ? "bottle"
-                                : "ingredient"
-                            }
-                            className={styles.icon}
-                          />
-                          <div className={styles.itemName}>
-                            <strong>{zh ? row.name_zh : row.name_en}</strong>
-                            <small>
-                              {row.brand ? `${row.brand} · ` : ""}
-                              {labels[row.stock_status]}
-                              {row.recorded_quantity != null &&
-                                ` · ${row.recorded_quantity} ${zh ? (({ bottle: "瓶", ml: "ml", g: "g", piece: "个" } as Record<string, string>)[row.recorded_unit ?? ""] ?? "") : row.recorded_unit} ${row.package_ml != null ? `× ${row.package_ml} ml` : ""}`}
-                            </small>
-                          </div>
-                        </div>
-                        <div
-                          className={styles.grade}
-                          role="group"
-                          aria-label={zh ? row.name_zh : row.name_en}
-                        >
-                          {stockStates.map((s) => (
-                            <button
-                              key={s}
-                              disabled={
-                                phase === "saving" || row.stock_status === s
-                              }
-                              aria-pressed={row.stock_status === s}
-                              data-status={s}
-                              onClick={() =>
-                                void controller.workspace.update(row.id, s)
-                              }
-                            >
-                              {labels[s]}
-                            </button>
-                          ))}
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                  {visible.length === 0 && (
-                    <p>
-                      {t(
-                        "没有库存记录或匹配项。",
-                        "No stock records or matches.",
-                      )}
-                    </p>
-                  )}
-                  {more && (
-                    <button
-                      className={styles.reset}
-                      disabled={phase === "saving"}
-                      onClick={() => void controller.workspace.loadMore()}
-                    >
-                      {t("加载更多", "Load more")}
-                    </button>
-                  )}
-                </>
+                <OwnerShelf
+                  zh={zh}
+                  rows={rows}
+                  more={more}
+                  busy={phase === "saving"}
+                  workspace={controller.workspace}
+                />
               )}
               <p role="status">
                 {phase === "saving"
@@ -305,5 +168,158 @@ export function AdminStock({
         </main>
       </div>
     </div>
+  );
+}
+
+// Mounted only with verified identity and confirmed server authorization. Unmounting
+// clears modal contents, filters, and private UI state on logout/role revocation.
+function OwnerShelf({
+  zh,
+  rows,
+  more,
+  busy,
+  workspace,
+}: {
+  zh: boolean;
+  rows: readonly StockRow[];
+  more: boolean;
+  busy: boolean;
+  workspace: ReturnType<typeof createAdminWorkspace>;
+}) {
+  const [adding, setAdding] = useState(false);
+  const t = (a: string, b: string) => (zh ? a : b);
+  return (
+    <>
+      <ShelfView
+        language={zh ? "zh" : "en"}
+        rows={rows.map((row) => ({ ...row, status: row.stock_status }))}
+        headingAction={
+          <button
+            type="button"
+            className={styles.headingAdd}
+            aria-label={t("新增商品", "Add item")}
+            aria-haspopup="dialog"
+            disabled={busy}
+            onClick={() => setAdding(true)}
+          >
+            +
+          </button>
+        }
+        notice={
+          more && (
+            <p className={styles.notice}>
+              {t(
+                "计数和搜索仅包含已加载记录。",
+                "Counts and search cover loaded records only.",
+              )}
+            </p>
+          )
+        }
+        toolbar={
+          <button disabled={busy} onClick={() => void workspace.refresh()}>
+            {t("刷新", "Refresh")}
+          </button>
+        }
+        detail={(id) => {
+          const row = rows.find((r) => r.id === id);
+          if (row?.recorded_quantity == null) return null;
+          const unit = row.recorded_unit ?? "";
+          const unitZh: Record<string, string> = {
+            bottle: "瓶",
+            ml: "ml",
+            g: "g",
+            piece: "个",
+          };
+          return (
+            <small>
+              {row.recorded_quantity} {zh ? (unitZh[unit] ?? unit) : unit}{" "}
+              {row.package_ml != null ? `× ${row.package_ml} ml` : ""}
+            </small>
+          );
+        }}
+        controls={(id) => {
+          const row = rows.find((r) => r.id === id);
+          return (
+            row && (
+              <StockGradeButtons
+                language={zh ? "zh" : "en"}
+                name={zh ? row.name_zh : row.name_en}
+                status={row.stock_status}
+                busy={busy}
+                change={(status) => void workspace.update(id, status)}
+              />
+            )
+          );
+        }}
+        footer={
+          more && (
+            <button
+              className={styles.reset}
+              disabled={busy}
+              onClick={() => void workspace.loadMore()}
+            >
+              {t("加载更多", "Load more")}
+            </button>
+          )
+        }
+      />
+      {adding && (
+        <IntakeDialog
+          zh={zh}
+          busy={busy}
+          close={() => setAdding(false)}
+          workspace={workspace}
+        />
+      )}
+    </>
+  );
+}
+
+function IntakeDialog({
+  zh,
+  busy,
+  close,
+  workspace,
+}: {
+  zh: boolean;
+  busy: boolean;
+  close: () => void;
+  workspace: ReturnType<typeof createAdminWorkspace>;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    dialog.showModal();
+    return () => {
+      if (dialog.open) dialog.close();
+    };
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      className={styles.intakeDialog}
+      aria-label={zh ? "新增商品" : "Add item"}
+      onCancel={(event) => {
+        event.preventDefault();
+        if (!busy) close();
+      }}
+    >
+      <IntakeForm
+        zh={zh}
+        busy={busy}
+        cancel={close}
+        save={async (input) => {
+          const ok = await workspace.create(input);
+          if (ok) close();
+          return ok;
+        }}
+      />
+      {busy && (
+        <p role="status">
+          {zh ? "等待保存确认…" : "Waiting for save confirmation…"}
+        </p>
+      )}
+    </dialog>
   );
 }
