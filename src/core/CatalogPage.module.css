@@ -252,3 +252,31 @@
   flex: 1 1 112px;
   overflow-wrap: anywhere;
 }
+
+.recipeInfo {
+  flex: 1;
+  min-width: 0;
+}
+.titleRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+.titleRow h2 {
+  overflow-wrap: anywhere;
+}
+.titleRow .order {
+  justify-self: end;
+  white-space: nowrap;
+  font-size: 13px;
+  min-width: 44px;
+}
+@media (max-width: 360px) {
+  .featureArt {
+    --asset-size: 54px;
+  }
+  .recipeHeader {
+    gap: 8px;
+  }
+}

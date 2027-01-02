@@ -104,8 +104,48 @@ function RecipeCard({
           kind="cocktail"
           className={featured ? styles.featureArt : styles.art}
         />
-        <div>
-          <h2>{recipe[`name_${language}`]}</h2>
+        <div className={styles.recipeInfo}>
+          <div className={styles.titleRow}>
+            <h2>{recipe[`name_${language}`]}</h2>
+            {showOrder && (
+              <button
+                type="button"
+                className={styles.order}
+                disabled={
+                  !onOrder || !recipeCanOrder(availability, allowMissingOrder)
+                }
+                aria-label={`${label} · ${recipe[`name_${language}`]}`}
+                onClick={() => {
+                  if (
+                    !onOrder ||
+                    !recipeCanOrder(availability, allowMissingOrder)
+                  )
+                    return;
+                  try {
+                    const error = onOrder(recipe.id);
+                    setFeedback(
+                      error === null
+                        ? {
+                            message: t(
+                              "已添加本地示例订单，未发送。",
+                              "Added local sample order; not sent.",
+                            ),
+                            error: false,
+                          }
+                        : { message: error, error: true },
+                    );
+                  } catch {
+                    setFeedback({
+                      message: t("无法添加订单。", "Unable to add order."),
+                      error: true,
+                    });
+                  }
+                }}
+              >
+                {label}
+              </button>
+            )}
+          </div>
           <p>
             {flavorNames[recipe.flavor][language]}{" "}
             {recipe.zeroVerified && (
@@ -188,53 +228,11 @@ function RecipeCard({
             )}
           </p>
         </details>
-        {(showOrder || onModify) && (
+        {onModify && (
           <div className={styles.cardControls}>
-            {onModify && (
-              <button type="button" onClick={onModify}>
-                {t("修改原料选择", "Modify selection")}
-              </button>
-            )}
-            {showOrder && (
-              <button
-                type="button"
-                className={styles.order}
-                disabled={
-                  !onOrder || !recipeCanOrder(availability, allowMissingOrder)
-                }
-                aria-label={`${label} · ${recipe[`name_${language}`]}`}
-                onClick={() => {
-                  if (
-                    !onOrder ||
-                    !recipeCanOrder(availability, allowMissingOrder)
-                  )
-                    return;
-                  try {
-                    const error = onOrder(recipe.id);
-                    setFeedback(
-                      error === null
-                        ? {
-                            message: t(
-                              "已添加本地示例订单，未发送。",
-                              "Added local sample order; not sent.",
-                            ),
-                            error: false,
-                          }
-                        : { message: error, error: true },
-                    );
-                  } catch {
-                    setFeedback({
-                      message: t("无法添加订单。", "Unable to add order."),
-                      error: true,
-                    });
-                  }
-                }}
-              >
-                {similarity !== undefined
-                  ? `${label} · ${recipe[`name_${language}`]}`
-                  : label}
-              </button>
-            )}
+            <button type="button" onClick={onModify}>
+              {t("修改原料选择", "Modify selection")}
+            </button>
           </div>
         )}
       </div>
