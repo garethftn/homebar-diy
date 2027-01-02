@@ -2,6 +2,11 @@ import { useEffect, useState } from "react";
 import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { AssetTemplate, type AssetKind } from "./AssetTemplate";
 import styles from "./App.module.css";
+import { CatalogPage } from "../core/CatalogPage";
+import { demoIngredients, demoRecipes, type DemoStock } from "../core/catalog";
+import { ShelfPage } from "../core/Shelf";
+import { SessionPage } from "../core/SessionPage";
+import { newParty } from "../core/session";
 
 type Language = "en" | "zh";
 type Localized = Readonly<Record<Language, string>>;
@@ -145,7 +150,7 @@ function HomePage({ language }: { language: Language }) {
             {pages.menu.title[language]}
           </span>
           <span className={styles.featureDescription}>
-            {zh ? "浏览饮品与配方" : "Browse drinks and recipes"}
+            {zh ? "浏览示例饮品与配方" : "Browse sample drinks and recipes"}
           </span>
           <span className={styles.featureAction}>
             <Arrow />
@@ -227,6 +232,16 @@ export function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
     () => initialLanguage ?? preferredLanguage(),
   );
   const { pathname } = useLocation();
+  // Deliberately isolated, fictional, in-memory only. Reload resets the demo.
+  const [stock, setStock] = useState<DemoStock>(() =>
+    Object.fromEntries(
+      demoIngredients.map(({ id }) => [
+        id,
+        id === "tonic" ? "out" : id === "lemon" ? "low" : "full",
+      ]),
+    ),
+  );
+  const [party, setParty] = useState(newParty);
   const english = language === "en";
 
   useEffect(() => {
@@ -265,13 +280,53 @@ export function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
           </button>
         </header>
         <main className={styles.main}>
+          <p role="status" className={styles.demoNotice}>
+            {english
+              ? "Interactive demo · sample data only · no real orders or cloud writes"
+              : "功能演示 · 虚拟数据 · 不产生真实订单或云端写入"}
+          </p>
           <Routes>
             <Route path="/" element={<HomePage language={language} />} />
             {Object.values(pages).map((page) => (
               <Route
                 path={`${page.path}/*`}
                 key={page.path}
-                element={<ToolPage page={page} language={language} />}
+                element={
+                  page.path === "/shelf" ? (
+                    <ShelfPage
+                      language={language}
+                      ingredients={demoIngredients}
+                      stock={stock}
+                      onStockChange={(id, value) =>
+                        setStock((previous) => ({ ...previous, [id]: value }))
+                      }
+                    />
+                  ) : page.path === "/menu" ||
+                    page.path === "/mix" ||
+                    page.path === "/taste" ? (
+                    <CatalogPage
+                      language={language}
+                      mode={
+                        page.path === "/menu"
+                          ? "menu"
+                          : page.path === "/mix"
+                            ? "mix"
+                            : "taste"
+                      }
+                      stock={stock}
+                    />
+                  ) : page.path === "/orders" ? (
+                    <SessionPage
+                      language={language}
+                      recipes={demoRecipes}
+                      stock={stock}
+                      state={party}
+                      onStateChange={setParty}
+                    />
+                  ) : (
+                    <ToolPage page={page} language={language} />
+                  )
+                }
               />
             ))}
             <Route path="*" element={<NotFoundPage language={language} />} />

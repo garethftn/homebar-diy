@@ -42,11 +42,29 @@ describe("M1a unconfigured shell", () => {
   });
 
   it.each([
-    ["/menu", "Published drinks and recipes"],
-    ["/shelf", "inventory is connected"],
-    ["/taste", "once recipes are published"],
-    ["/mix", "catalog is available"],
-    ["/orders", "verified guest identity"],
+    ["/menu", "Menu"],
+    ["/shelf", "My shelf"],
+    ["/taste", "Taste"],
+    ["/mix", "DIY"],
+    ["/orders", "Gathering &amp; orders"],
+  ])("renders isolated demo %s without network", (path, message) => {
+    const fetch = vi.fn();
+    vi.stubGlobal("fetch", fetch);
+    try {
+      const html = renderShell(path);
+      expect(html).toContain("Interactive demo");
+      expect(html).toContain("no real orders or cloud writes");
+      expect(html).toContain(message);
+      expect(fetch).not.toHaveBeenCalled();
+      expect(html).not.toMatch(
+        /supabase\.co|sb_publishable_|admin_create_inventory/,
+      );
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it.each([
     ["/notebook", "identity and storage"],
     ["/admin", "server-verified administrator access"],
     ["/admin/login", "server-verified administrator access"],
@@ -65,12 +83,11 @@ describe("M1a unconfigured shell", () => {
     }
   });
 
-  it.each(["/taste", "/mix", "/orders", "/notebook", "/admin"])(
-    "does not expose an enabled business mutation on %s",
+  it.each(["/notebook", "/admin"])(
+    "does not expose enabled real business mutations on %s",
     (path) => {
       const html = renderShell(path);
       expect(html.match(/<button/g)).toHaveLength(1);
-      expect(html).toContain("Switch to Chinese");
       expect(html).not.toContain("<form");
       expect(html).not.toContain("<input");
     },

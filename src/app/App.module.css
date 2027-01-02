@@ -295,3 +295,13 @@
     border-inline: 1px solid #30383b;
   }
 }
+
+.demoNotice {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+  margin: 0 0 16px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
