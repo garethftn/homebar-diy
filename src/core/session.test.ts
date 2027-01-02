@@ -61,25 +61,75 @@ describe("isolated gathering demonstration", () => {
       error: "membership",
     });
   });
-  it("preorders missing items but rejects live orders and activation without ingredients", () => {
+  it("opening automatically accepts every available preorder and keeps missing items for host preparation", () => {
     let p = next(scheduled(), reserve, empty);
-    expect(p.orders[0]?.phase).toBe("reserved");
-    p = next(p, { type: "open", actor: "owner" });
+    const first = p.orders[0]!;
+    const expanded = [
+      ...recipes,
+      {
+        id: "r2",
+        name_zh: "演示饮品二",
+        name_en: "Demo drink two",
+        ingredients: ["juice"],
+      },
+    ];
+    const second = transitionParty(
+      p,
+      { ...reserve, recipeId: "r2" },
+      expanded,
+      empty,
+    );
+    if (!second.ok) throw Error(second.error);
+    p = next(second.party, { type: "open", actor: "owner" }, empty);
+    expect(p.orders[0]).toMatchObject({
+      id: first.id,
+      phase: "reserved",
+      recipe: first.recipe,
+    });
+    expect(p.orders[1]).toMatchObject({
+      phase: "accepted",
+      recipe: { id: "r2" },
+    });
+    expect(usedQuota(p, demoGuestId)).toBe(2);
     expect(transitionParty(p, reserve, recipes, empty)).toEqual({
       ok: false,
       error: "unavailable",
     });
+    for (const stock of [empty, ready]) {
+      expect(
+        transitionParty(
+          p,
+          { type: "activate", actor: "guest", orderId: first.id },
+          recipes,
+          stock,
+        ),
+      ).toEqual({ ok: false, error: "permission" });
+      expect(
+        transitionParty(
+          p,
+          { type: "accept", actor: "guest", orderId: first.id },
+          recipes,
+          stock,
+        ),
+      ).toEqual({ ok: false, error: "permission" });
+    }
     expect(
       transitionParty(
         p,
-        { type: "activate", actor: "guest", orderId: p.orders[0]!.id },
+        { type: "accept", actor: "owner", orderId: first.id },
         recipes,
         empty,
       ),
     ).toEqual({ ok: false, error: "unavailable" });
-    p = next(p, { type: "activate", actor: "guest", orderId: p.orders[0]!.id });
-    expect(p.orders[0]?.phase).toBe("pending");
-    expect(usedQuota(p, demoGuestId)).toBe(1);
+    p = next(p, { type: "accept", actor: "owner", orderId: first.id }, ready);
+    expect(p.orders[0]).toMatchObject({
+      id: first.id,
+      phase: "accepted",
+      recipe: first.recipe,
+    });
+    expect(usedQuota(p, demoGuestId)).toBe(2);
+    expect(empty).toEqual({ juice: "full" });
+    expect(ready).toEqual({ juice: "full", soda: "low" });
   });
   it("five cup quota includes completed and manual orders, cancellation releases", () => {
     let p = scheduled();
@@ -101,8 +151,8 @@ describe("isolated gathering demonstration", () => {
     expect(usedQuota(p, demoGuestId)).toBe(5);
   });
   it("closing atomically cancels reserves but pending may finish; archive blocks active queue", () => {
-    let p = next(scheduled(), reserve);
-    p = next(p, { type: "open", actor: "owner" });
+    let p = next(scheduled(), reserve, empty);
+    p = next(p, { type: "open", actor: "owner" }, empty);
     p = next(p, reserve);
     p = next(p, { type: "close", actor: "owner" });
     expect(p.orders[0]).toMatchObject({ phase: "cancelled", reason: "closed" });
@@ -212,9 +262,19 @@ describe("isolated gathering demonstration", () => {
     });
     expect(usedQuota(p, demoGuestId)).toBe(1);
     p = next(p, { type: "open", actor: "owner" });
-    p = next(p, { type: "activate", actor: "guest", orderId: id });
-    expect(next(p, { type: "activate", actor: "guest", orderId: id })).toBe(p);
-    p = next(p, { type: "accept", actor: "owner", orderId: id });
+    expect(p.orders[0]).toMatchObject({
+      id,
+      phase: "accepted",
+      recipe: { id: "r2" },
+    });
+    expect(
+      transitionParty(
+        p,
+        { type: "activate", actor: "guest", orderId: id },
+        recipes,
+        ready,
+      ),
+    ).toEqual({ ok: false, error: "permission" });
     expect(
       transitionParty(
         p,

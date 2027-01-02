@@ -1,4 +1,4 @@
-// Build a standalone approved test page; normal visitor artifact stays immutable.
+// Build a standalone approved test page; only explicit admin release adds a same-origin shelf entry marker.
 import {
   cpSync,
   existsSync,
@@ -199,11 +199,28 @@ for (const name of readdirSync(stage))
     errorOnExist: true,
     force: false,
   });
+// Single allowlisted change to the copied visitor HTML: a navigation-only marker.
+// The unconfigured dist and all visitor JS/CSS remain byte-identical. No SDK or
+// backend config enters the public page; authentication remains on the callback.
+let expectedIndexHash = before.get("index.html");
+if (admin) {
+  const original = readFileSync(join("dist", "index.html"), "utf8");
+  const marker = `<meta name="homebar-owner-entry" content="${base}auth-test.html">`;
+  if (
+    original.includes("homebar-owner-entry") ||
+    original.split("</head>").length !== 2
+  )
+    throw Error("Unexpected visitor HTML for owner entry marker");
+  const linked = original.replace("</head>", `${marker}\n</head>`);
+  writeFileSync(join(output, "index.html"), linked);
+  expectedIndexHash = createHash("sha256").update(linked).digest("hex");
+}
 const after = manifest(output);
 if (after.size !== before.size + staged.size)
   throw Error("Unexpected identity artifact additions");
 for (const [p, h] of [...before, ...staged])
-  if (after.get(p) !== h) throw Error("Artifact byte mismatch");
+  if (after.get(p) !== (admin && p === "index.html" ? expectedIndexHash : h))
+    throw Error("Artifact byte mismatch");
 console.log(
-  `${admin ? "Admin stock" : "Identity"} test audited: ${jsGzip} gzip JS bytes, ${cssGzip} gzip CSS bytes; ${before.size} unchanged visitor files, ${staged.size} identity-only files. ${live ? "Explicit release build" : "Synthetic-only CI build"}.`,
+  `${admin ? "Admin stock" : "Identity"} test audited: ${jsGzip} gzip JS bytes, ${cssGzip} gzip CSS bytes; ${before.size - (admin ? 1 : 0)} unchanged visitor files${admin ? ", one navigation-only marker" : ""}, ${staged.size} identity-only files. ${live ? "Explicit release build" : "Synthetic-only CI build"}.`,
 );

@@ -27,7 +27,6 @@ describe("M1a unconfigured shell", () => {
       for (const route of [
         "/menu",
         "/shelf",
-        "/taste",
         "/mix",
         "/orders",
         "/notebook",
@@ -35,6 +34,7 @@ describe("M1a unconfigured shell", () => {
       ]) {
         expect(html).toContain(`href="${route}"`);
       }
+      expect(html).not.toContain('href="/taste"');
       expect(fetch).not.toHaveBeenCalled();
     } finally {
       vi.unstubAllGlobals();
@@ -44,7 +44,7 @@ describe("M1a unconfigured shell", () => {
   it.each([
     ["/menu", "Menu"],
     ["/shelf", "My shelf"],
-    ["/taste", "Taste"],
+    ["/taste", "Menu"],
     ["/mix", "DIY"],
     ["/orders", "Gathering &amp; orders"],
   ])("renders isolated demo %s without network", (path, message) => {

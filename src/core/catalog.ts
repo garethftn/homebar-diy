@@ -10,6 +10,15 @@ export type DemoIngredient = {
   category: "spirit" | "mixer" | "other";
 };
 export type Flavor = "citrus" | "sweet" | "crisp" | "tea";
+export type BaseFilter =
+  "spirit" | "none" | "rum" | "gin" | "vodka" | "whiskey";
+export type AvailabilityFilter = "craftable" | "full" | "low" | "out";
+export type DiyHistoryEntry = {
+  id: number;
+  ingredientIds: readonly string[];
+  kind: "exact" | "near" | "unknown";
+  recipeIds: readonly string[];
+};
 export type DemoRecipe = {
   id: string;
   name_zh: string;
@@ -179,14 +188,81 @@ export function recipeAvailability(
   return recipe.ingredients.some((id) => stock[id] === "low") ? 75 : 100;
 }
 
+const spiritIds: ReadonlySet<string> = new Set([
+  "rum",
+  "gin",
+  "vodka",
+  "whiskey",
+]);
+const demoZeroLiquids: ReadonlySet<string> = new Set([
+  "cola",
+  "tonic",
+  "orange-juice",
+  "pineapple-juice",
+  "lemon",
+  "soda-water",
+  "iced-tea",
+]);
+/** Before dilution; synthetic assumption only: listed spirits 40%, listed mixers 0%. */
+export function estimateDemoAbv(recipe: DemoRecipe): number | undefined {
+  if (
+    !recipe.ingredients.length ||
+    recipe.ingredients.length !== recipe.amounts.length
+  )
+    return undefined;
+  let total = 0,
+    alcohol = 0;
+  for (const [index, id] of recipe.ingredients.entries()) {
+    const amount = recipe.amounts[index];
+    if (amount === undefined || !Number.isFinite(amount) || amount <= 0)
+      return undefined;
+    if (spiritIds.has(id)) alcohol += amount * 0.4;
+    else if (!demoZeroLiquids.has(id)) return undefined;
+    total += amount;
+  }
+  return total > 0 ? (100 * alcohol) / total : undefined;
+}
+export function recipeCanOrder(
+  availability: number,
+  allowMissingOrder = false,
+): boolean {
+  return (
+    availability === 100 ||
+    availability === 75 ||
+    (availability === 0 && allowMissingOrder)
+  );
+}
 export function rankDemoRecipes(
   stock: DemoStock,
-  options: { flavor?: Flavor; zeroOnly?: boolean; query?: string } = {},
+  options: {
+    flavor?: Flavor;
+    zeroOnly?: boolean;
+    query?: string;
+    base?: BaseFilter;
+    availability?: AvailabilityFilter;
+  } = {},
 ) {
   const q = options.query?.trim().toLowerCase() ?? "";
   return demoRecipes
     .filter((recipe) => {
       if (options.zeroOnly && !recipe.zeroVerified) return false;
+      if (
+        options.base === "spirit" &&
+        !recipe.ingredients.some((id) => spiritIds.has(id))
+      )
+        return false;
+      if (
+        options.base === "none" &&
+        recipe.ingredients.some((id) => spiritIds.has(id))
+      )
+        return false;
+      if (
+        options.base &&
+        options.base !== "spirit" &&
+        options.base !== "none" &&
+        !recipe.ingredients.includes(options.base)
+      )
+        return false;
       return [
         recipe.name_zh,
         recipe.name_en,
@@ -208,6 +284,14 @@ export function rankDemoRecipes(
         score: (7 * taste + 3 * availability) / 10,
       };
     })
+    .filter(
+      ({ availability }) =>
+        !options.availability ||
+        (options.availability === "craftable" && availability > 0) ||
+        (options.availability === "full" && availability === 100) ||
+        (options.availability === "low" && availability === 75) ||
+        (options.availability === "out" && availability === 0),
+    )
     .sort(
       (a, b) =>
         Number(a.availability === 0) - Number(b.availability === 0) ||
@@ -256,4 +340,24 @@ export function matchDemoRecipes(
     kind: "unknown" as const,
     matches: results.filter((item) => item.similarity > 0).slice(0, 3),
   };
+}
+
+/** Memory-only, bounded result history. Does not confer order authority. */
+export function appendDiyHistory(
+  history: readonly DiyHistoryEntry[],
+  ingredientIds: readonly string[],
+  stock: DemoStock,
+): readonly DiyHistoryEntry[] {
+  const result = matchDemoRecipes(ingredientIds, stock);
+  if (result.kind === "empty" || result.kind === "invalid") return history;
+  const id = (history[0]?.id ?? 0) + 1;
+  return [
+    {
+      id,
+      ingredientIds: [...new Set(ingredientIds)],
+      kind: result.kind,
+      recipeIds: result.matches.map((m) => m.recipe.id),
+    },
+    ...history,
+  ].slice(0, 20);
 }

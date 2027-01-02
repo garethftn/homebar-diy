@@ -20,19 +20,21 @@ export function SessionPage({
   stock,
   state,
   onStateChange,
+  initialRole = "guest",
 }: {
   language: "zh" | "en";
   recipes: readonly DemoRecipe[];
   stock: DemoStock;
   state?: Party;
   onStateChange?: (party: Party) => void;
+  initialRole?: "guest" | "owner";
 }) {
   const zh = language === "zh";
   const t = (a: string, b: string) => (zh ? a : b);
   const [internalParty, setInternalParty] = useState(newParty);
   const party = state ?? internalParty;
   const setParty = onStateChange ?? setInternalParty;
-  const [role, setRole] = useState<"owner" | "guest">("owner");
+  const [role, setRole] = useState<"owner" | "guest">(initialRole);
   const [chosen, setChosen] = useState("");
   const [memberId, setMemberId] = useState("");
   const [tempName, setTempName] = useState("");
@@ -50,9 +52,12 @@ export function SessionPage({
     archived: t("已归档", "Archived"),
   };
   const orderNames = {
-    reserved: t("已预订", "Reserved"),
+    reserved:
+      party.phase === "scheduled"
+        ? t("已接单 · 待营业", "Order received · awaiting opening")
+        : t("待备料", "Awaiting ingredients"),
     pending: t("待接单", "Pending"),
-    accepted: t("制作中", "Accepted"),
+    accepted: t("已接单", "Accepted"),
     completed: t("已完成", "Completed"),
     cancelled: t("已取消", "Cancelled"),
   };
@@ -86,10 +91,8 @@ export function SessionPage({
   const visible = party.orders.filter(
     (o) => owner || o.memberId === demoGuestId,
   );
-  const selectedMember = owner ? manualMember?.id : demoGuestId;
-  const canOrder = owner
-    ? party.phase === "open" && !!manualMember
-    : joined && ["scheduled", "open"].includes(party.phase);
+  const selectedMember = manualMember?.id;
+  const canOrder = owner && party.phase === "open" && !!manualMember;
   const remaining = selectedMember
     ? demoQuota - usedQuota(party, selectedMember)
     : 0;
@@ -158,8 +161,8 @@ export function SessionPage({
                 onClick={() => dispatch({ type: "close", actor: role })}
               >
                 {t(
-                  "打烊并取消未激活预订",
-                  "Close & cancel unactivated reservations",
+                  "打烊并取消未备齐预订",
+                  "Close & cancel unresolved reservations",
                 )}
               </button>
             )}
@@ -236,27 +239,26 @@ export function SessionPage({
         </form>
       )}
       {canOrder && (
-        <form
-          className={styles.panel}
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (selectedMember && localRecipe)
-              dispatch({
-                type: "order",
-                actor: role,
-                memberId: selectedMember,
-                recipeId: localRecipe.id,
-              });
-          }}
-        >
-          <h2>
-            {owner
-              ? t("口头录单模拟", "Simulated verbal order")
-              : party.phase === "scheduled"
-                ? t("预订一杯", "Reserve one drink")
-                : t("点一杯", "Order one drink")}
-          </h2>
-          {owner && (
+        <details className={styles.panel}>
+          <summary>
+            {t(
+              "模拟主人录单（可选）",
+              "Simulated host manual entry (optional)",
+            )}
+          </summary>
+          <form
+            className={styles.manualForm}
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (selectedMember && localRecipe)
+                dispatch({
+                  type: "order",
+                  actor: role,
+                  memberId: selectedMember,
+                  recipeId: localRecipe.id,
+                });
+            }}
+          >
             <label>
               {t("参加者", "Participant")}
               <select
@@ -272,40 +274,38 @@ export function SessionPage({
                 ))}
               </select>
             </label>
-          )}
-          <label>
-            {t("饮品", "Drink")}
-            <select
-              value={localRecipe?.id ?? ""}
-              onChange={(e) => setChosen(e.target.value)}
+            <label>
+              {t("饮品", "Drink")}
+              <select
+                value={localRecipe?.id ?? ""}
+                onChange={(e) => setChosen(e.target.value)}
+              >
+                {recipes.map((r) => (
+                  <option value={r.id} key={r.id}>
+                    {zh ? r.name_zh : r.name_en} ·{" "}
+                    {available(r, stock)
+                      ? t("可制作", "Available")
+                      : t("缺料", "Missing ingredients")}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <p>
+              {t("剩余杯数（演示）", "Remaining demo quota")}: {remaining} /{" "}
+              {demoQuota}
+            </p>
+            <button
+              type="submit"
+              disabled={
+                !localRecipe ||
+                remaining === 0 ||
+                (party.phase === "open" && !available(localRecipe, stock))
+              }
             >
-              {recipes.map((r) => (
-                <option value={r.id} key={r.id}>
-                  {zh ? r.name_zh : r.name_en} ·{" "}
-                  {available(r, stock)
-                    ? t("可制作", "Available")
-                    : t("缺料", "Missing ingredients")}
-                </option>
-              ))}
-            </select>
-          </label>
-          <p>
-            {t("剩余杯数（演示）", "Remaining demo quota")}: {remaining} /{" "}
-            {demoQuota}
-          </p>
-          <button
-            type="submit"
-            disabled={
-              !localRecipe ||
-              remaining === 0 ||
-              (party.phase === "open" && !available(localRecipe, stock))
-            }
-          >
-            {party.phase === "scheduled"
-              ? t("添加预订", "Add reservation")
-              : t("提交演示订单", "Submit demo order")}
-          </button>
-        </form>
+              {t("提交模拟口头订单", "Submit simulated manual order")}
+            </button>
+          </form>
+        </details>
       )}
       {error && (
         <p role="alert" className={styles.notice}>
@@ -318,7 +318,22 @@ export function SessionPage({
             ? t("演示全部订单", "All demo orders")
             : t("我的演示订单", "My demo orders")}
         </h2>
-        {visible.length === 0 && <p>{t("暂无演示订单", "No demo orders")}</p>}
+        {!owner && joined && (
+          <p>
+            {t("剩余杯数（演示）", "Remaining demo quota")}:{" "}
+            {demoQuota - usedQuota(party, demoGuestId)} / {demoQuota}
+          </p>
+        )}
+        {visible.length === 0 && (
+          <p>
+            {owner
+              ? t("暂无演示订单", "No demo orders")
+              : t(
+                  "暂无演示订单，请在酒单或 DIY 选择饮品后点单。",
+                  "No demo orders. Choose a drink in Menu or DIY to order.",
+                )}
+          </p>
+        )}
         <ul className={styles.orders}>
           {visible.map((order) => (
             <li key={order.id}>
@@ -337,7 +352,7 @@ export function SessionPage({
                   ? t("口头", "Verbal")
                   : t("客人", "Guest")}
                 {order.reason === "closed"
-                  ? t(" · 打烊未激活", " · closed before activation")
+                  ? t(" · 打烊前未备齐", " · unresolved at closing")
                   : order.reason === "demo-unable"
                     ? t(
                         " · 模拟无法制作",
@@ -345,6 +360,15 @@ export function SessionPage({
                       )
                     : ""}
               </p>
+              {order.phase === "reserved" &&
+                !available(order.recipe, stock) && (
+                  <p>
+                    {t(
+                      "缺少所需原料，备齐后由主人处理。",
+                      "Missing ingredients. The host can handle this when stocked.",
+                    )}
+                  </p>
+                )}
               {!owner &&
                 order.phase === "reserved" &&
                 party.phase === "scheduled" && (
@@ -370,38 +394,25 @@ export function SessionPage({
                   </label>
                 )}
               <div className={styles.actions}>
-                {!owner &&
-                  order.phase === "reserved" &&
-                  party.phase === "open" && (
+                {owner &&
+                  (order.phase === "pending" ||
+                    (order.phase === "reserved" && party.phase === "open")) && (
                     <button
                       type="button"
                       disabled={!available(order.recipe, stock)}
                       onClick={() =>
                         dispatch({
-                          type: "activate",
+                          type: "accept",
                           actor: role,
                           orderId: order.id,
                         })
                       }
                     >
-                      {t("激活预订", "Activate reservation")}
+                      {order.phase === "reserved"
+                        ? t("备齐并接单", "Accept when stocked")
+                        : t("接单", "Accept")}
                     </button>
                   )}
-                {owner && order.phase === "pending" && (
-                  <button
-                    type="button"
-                    disabled={!available(order.recipe, stock)}
-                    onClick={() =>
-                      dispatch({
-                        type: "accept",
-                        actor: role,
-                        orderId: order.id,
-                      })
-                    }
-                  >
-                    {t("接单", "Accept")}
-                  </button>
-                )}
                 {owner && order.phase === "accepted" && (
                   <button
                     type="button"

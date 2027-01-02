@@ -9,14 +9,14 @@ administrator entry continues to use the existing server-verified inventory RPCs
 ## Try the flow
 
 1. Open Shelf; filter or search, then explicitly enable demo edits and change a stock grade.
-2. Open Menu/Taste; check availability, missing ingredients, simple bilingual recipes and ranking.
-3. In DIY, select sample ingredients (even absent ones), compare exact/near matches and preview a draft suggestion; no actual submission.
-4. Open Orders; publish the simulated gathering, switch to simulated guest, join and reserve a drink, then open the gathering as simulated host. Activate as guest when ingredients are available. Accept, complete or cancel as host. Closing cancels unactivated reservations; resolve the queue before archiving.
+2. Open Menu; filter by base, stock, search, or alcohol-free sample. Taste recommendation is a toggle. Order from a recipe card, not the history page.
+3. In DIY, select sample ingredients (even absent ones), reveal the highest ranked match card, review or modify ingredients, place a sample order for the named recipe, and revisit session history; draft suggestions are not submitted.
+4. Open Orders; publish as simulated host, switch to guest and join. Reserve from Menu or DIY. The record is received before opening; upon opening, craftable reservations auto-accept. Shortages await host preparation, with no guest activation. Accept pending live orders, complete or cancel as host. Close cancels unresolved preorders; resolve the queue before archiving. The guest page shows own records.
 5. Changes in Shelf affect Menu and Orders within the same page session. No automatic inventory deduction.
 
 ## Acceptance boundaries
 
-The shared shelf is a reusable visual component, not a bypass of authorization.
+The shared shelf is a reusable visual component, not a bypass of authorization. In the explicit administrator release only, a same-origin navigation marker adds the owner entry to the shelf. The default artifact has no backend configuration or callback reference; the authenticated callback still requires server eligibility.
 The real administrator plus dialog and stock controls remain gated by verified
 identity and server eligibility. Guests do not use administrator RPCs.
 The demonstration covers selected presentation and state transition cases of
