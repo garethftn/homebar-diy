@@ -5,6 +5,8 @@ export type DemoRecipe = Readonly<{
   name_zh: string;
   name_en: string;
   ingredients: readonly string[];
+  /** Optional per-ingredient liquid amounts in ml; unknown stays unknown. */
+  amounts?: readonly number[];
 }>;
 export type PartyPhase = "draft" | "scheduled" | "open" | "closed" | "archived";
 export type OrderPhase =
@@ -14,6 +16,7 @@ export type Order = Readonly<{
   id: string;
   memberId: string;
   source: "guest" | "manual";
+  preorder: boolean;
   recipe: DemoRecipe;
   phase: OrderPhase;
   reason?: "closed" | "cancelled" | "demo-unable";
@@ -81,6 +84,81 @@ export const available = (recipe: DemoRecipe, stock: DemoStock) =>
 export const usedQuota = (party: Party, memberId: string) =>
   party.orders.filter((o) => o.memberId === memberId && o.phase !== "cancelled")
     .length;
+const recipeSnapshot = (recipe: DemoRecipe): DemoRecipe => ({
+  id: recipe.id,
+  name_zh: recipe.name_zh,
+  name_en: recipe.name_en,
+  ingredients: [...recipe.ingredients],
+  ...(recipe.amounts ? { amounts: [...recipe.amounts] } : {}),
+});
+
+export type PreparationIngredient = {
+  id: string;
+  knownMl: number;
+  hasUnknown: boolean;
+  grade: DemoStock[string];
+};
+export type PreparationDrink = {
+  key: string;
+  recipe: DemoRecipe;
+  cups: number;
+};
+
+/**
+ * Simulated preorder demand, not actual quantities on hand. Completed and
+ * cancelled orders never increase outstanding demand; live/manual orders
+ * belong to the separate production queue. Different immutable recipes with
+ * the same drink id remain separate snapshot groups. The fictional catalog
+ * has required liquid ingredient amounts in ml and no measured stock.
+ */
+export function summarizePreparation(party: Party, stock: DemoStock) {
+  const drinks = new Map<string, PreparationDrink>();
+  const ingredients = new Map<string, PreparationIngredient>();
+  let outstanding = 0;
+  let completed = 0;
+  for (const order of party.orders) {
+    if (!order.preorder) continue;
+    if (order.phase === "completed") {
+      completed++;
+      continue;
+    }
+    if (order.phase !== "reserved" && order.phase !== "accepted") continue;
+    outstanding++;
+    const recipe = order.recipe;
+    const key = JSON.stringify([
+      recipe.id,
+      recipe.name_zh,
+      recipe.name_en,
+      recipe.ingredients,
+      recipe.amounts ?? null,
+    ]);
+    const drink = drinks.get(key) ?? { key, recipe, cups: 0 };
+    drink.cups++;
+    drinks.set(key, drink);
+    recipe.ingredients.forEach((id, i) => {
+      const ingredient = ingredients.get(id) ?? {
+        id,
+        knownMl: 0,
+        hasUnknown: false,
+        grade: stock[id] ?? "out",
+      };
+      const amount = recipe.amounts?.[i];
+      if (typeof amount === "number" && Number.isFinite(amount) && amount > 0) {
+        ingredient.knownMl += amount;
+      } else {
+        ingredient.hasUnknown = true;
+      }
+      ingredients.set(id, ingredient);
+    });
+  }
+  return {
+    outstanding,
+    completed,
+    drinks: [...drinks.values()],
+    ingredients: [...ingredients.values()],
+  };
+}
+
 const editable = (phase: PartyPhase) =>
   phase === "scheduled" || phase === "open";
 const replaceOrder = (party: Party, changedOrder: Order): Result =>
@@ -183,7 +261,8 @@ export function transitionParty(
         id: `order-${party.nextId}`,
         memberId: command.memberId,
         source: owner ? "manual" : "guest",
-        recipe: { ...recipe, ingredients: [...recipe.ingredients] },
+        preorder: party.phase === "scheduled",
+        recipe: recipeSnapshot(recipe),
         phase: party.phase === "scheduled" ? "reserved" : "pending",
       };
       return changed({
@@ -205,7 +284,7 @@ export function transitionParty(
           if (!recipe || recipe.ingredients.length === 0) return deny("recipe");
           return replaceOrder(party, {
             ...order,
-            recipe: { ...recipe, ingredients: [...recipe.ingredients] },
+            recipe: recipeSnapshot(recipe),
           });
         }
         case "activate":

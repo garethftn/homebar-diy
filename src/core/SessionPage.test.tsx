@@ -16,6 +16,7 @@ const recipes = [
     name_zh: "演示饮品",
     name_en: "Demo drink",
     ingredients: ["juice", "soda"],
+    amounts: [30, 120],
   },
 ];
 const stock = { juice: "full", soda: "low" } as const;
@@ -84,6 +85,7 @@ describe("session demonstration UI", () => {
     expect(reservedHtml).toContain("已接单 · 待营业");
     expect(reservedHtml).not.toContain("预订一杯");
     expect(reservedHtml).not.toContain("<form");
+    expect(reservedHtml).not.toContain("预订备料（演示）");
     const shortage = { juice: "full" } as const;
     p = next(p, { type: "open", actor: "owner" }, shortage);
     const guestHtml = renderToStaticMarkup(
@@ -111,5 +113,23 @@ describe("session demonstration UI", () => {
     expect(ownerHtml).toContain("备齐并接单");
     expect(ownerHtml).toContain("模拟主人录单（可选）");
     expect(ownerHtml).not.toContain("激活预订");
+    expect(ownerHtml).toContain("预订备料（演示）");
+    expect(ownerHtml).toContain("未完成: 1 杯");
+    expect(ownerHtml).toContain("30 ml");
+    expect(ownerHtml).toContain("120 ml");
+    expect(ownerHtml).toContain("少量档位");
+    expect(ownerHtml).toContain("实际可用量与短缺量未知");
+    const ownerEnglish = renderToStaticMarkup(
+      <SessionPage
+        language="en"
+        recipes={recipes}
+        stock={shortage}
+        state={p}
+        initialRole="owner"
+      />,
+    );
+    expect(ownerEnglish).toContain("Preorder preparation (demo)");
+    expect(ownerEnglish).toContain("Out of stock");
+    expect(ownerEnglish).toContain("actual stock and shortages are unknown");
   });
 });

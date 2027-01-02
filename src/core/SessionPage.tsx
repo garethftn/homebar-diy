@@ -4,6 +4,7 @@ import {
   demoGuestId,
   demoQuota,
   newParty,
+  summarizePreparation,
   transitionParty,
   usedQuota,
   type Command,
@@ -12,6 +13,7 @@ import {
   type DemoError,
   type Party,
 } from "./session";
+import { ingredientName } from "./catalog";
 import styles from "./SessionPage.module.css";
 
 export function SessionPage({
@@ -91,6 +93,12 @@ export function SessionPage({
   const visible = party.orders.filter(
     (o) => owner || o.memberId === demoGuestId,
   );
+  const preparation = owner ? summarizePreparation(party, stock) : null;
+  const gradeNames = {
+    full: t("充足档位", "Full grade"),
+    low: t("少量档位", "Low grade"),
+    out: t("缺货档位", "Out of stock"),
+  };
   const selectedMember = manualMember?.id;
   const canOrder = owner && party.phase === "open" && !!manualMember;
   const remaining = selectedMember
@@ -211,6 +219,68 @@ export function SessionPage({
           </>
         )}
       </div>
+      {preparation && party.phase !== "draft" && (
+        <section className={styles.panel} aria-labelledby="prep-heading">
+          <h2 id="prep-heading">
+            {t("预订备料（演示）", "Preorder preparation (demo)")}
+          </h2>
+          <p role="status">
+            {t("未完成", "Outstanding")}: {preparation.outstanding}{" "}
+            {t("杯", "cups")} · {t("已完成", "Completed")}:{" "}
+            {preparation.completed} {t("杯", "cups")}
+          </p>
+          <p className={styles.notice}>
+            {t(
+              "仅汇总未完成预订的配方需求；库存档位不代表可供应数量，实际可用量与短缺量未知。",
+              "Outstanding preorder recipe demand only. Stock grades are not measured quantities; actual stock and shortages are unknown.",
+            )}
+          </p>
+          {preparation.outstanding === 0 ? (
+            <p>{t("暂无待备料预订", "No outstanding preorders")}</p>
+          ) : (
+            <>
+              <h3>{t("饮品需求", "Drink demand")}</h3>
+              <ul className={styles.prepList}>
+                {preparation.drinks.map(({ key, recipe, cups }) => (
+                  <li key={key}>
+                    <span>{zh ? recipe.name_zh : recipe.name_en}</span>
+                    <strong>
+                      {cups} {t("杯", "cups")}
+                    </strong>
+                  </li>
+                ))}
+              </ul>
+              <h3>{t("原料需求", "Ingredient demand")}</h3>
+              <ul className={styles.prepList}>
+                {preparation.ingredients.map((item) => (
+                  <li key={item.id}>
+                    <span>
+                      {ingredientName(item.id, language)}
+                      <small
+                        className={
+                          item.grade === "out"
+                            ? styles.missingGrade
+                            : styles.notice
+                        }
+                      >
+                        {gradeNames[item.grade]}
+                      </small>
+                    </span>
+                    <strong>
+                      {item.knownMl > 0
+                        ? `${item.knownMl} ml`
+                        : t("数量未知", "Quantity unknown")}
+                      {item.hasUnknown &&
+                        item.knownMl > 0 &&
+                        t(" + 未知量", " + unknown")}
+                    </strong>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </section>
+      )}
       {owner && party.phase === "open" && (
         <form
           className={styles.panel}
