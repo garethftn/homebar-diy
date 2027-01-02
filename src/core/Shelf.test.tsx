@@ -32,6 +32,8 @@ describe("shared shelf display", () => {
       expect(html).toContain(language === "zh" ? "少量" : "Low");
       expect(html).not.toContain('aria-haspopup="dialog"');
       expect(html).not.toContain('role="group"');
+      expect(html).not.toMatch(/<strong>\d+<\/strong>/);
+      expect(html).not.toContain("Owner</a>");
       expect(html).not.toContain("Refresh");
     },
   );

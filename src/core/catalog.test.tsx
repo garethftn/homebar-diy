@@ -2,6 +2,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { CatalogPage } from "./CatalogPage";
 import {
+  appendDiyHistory,
+  estimateDemoAbv,
+  recipeCanOrder,
+  type DiyHistoryEntry,
   demoIngredients,
   demoRecipes,
   matchDemoRecipes,
@@ -127,4 +131,118 @@ describe("offline generic catalog", () => {
       }
     },
   );
+});
+
+describe("refined menu and DIY", () => {
+  it("combines base, stock availability, and zero-style hard filters", () => {
+    const stock = {
+      rum: "full",
+      cola: "low",
+      gin: "full",
+      tonic: "full",
+      lemon: "full",
+      "soda-water": "full",
+    } as const;
+    expect(
+      rankDemoRecipes(stock, { base: "rum", availability: "low" }).map(
+        (x) => x.recipe.id,
+      ),
+    ).toEqual(["rum-cola"]);
+    expect(
+      rankDemoRecipes(stock, { base: "gin", availability: "full" }).map(
+        (x) => x.recipe.id,
+      ),
+    ).toEqual(["gin-lemon-soda", "tonic-gin"]);
+    expect(rankDemoRecipes(stock, { base: "spirit", zeroOnly: true })).toEqual(
+      [],
+    );
+    expect(
+      rankDemoRecipes(stock, { base: "none", availability: "craftable" }).every(
+        (x) => x.recipe.zeroVerified,
+      ),
+    ).toBe(true);
+    expect(
+      rankDemoRecipes(stock, { availability: "out" }).every(
+        (x) => x.availability === 0,
+      ),
+    ).toBe(true);
+  });
+  it("estimates only known sample liquids and preserves existing quantities", () => {
+    const rumCola = recipeById("rum-cola");
+    expect(estimateDemoAbv(rumCola)).toBe(8);
+    expect(estimateDemoAbv({ ...rumCola, amounts: [50, 50] })).toBe(20);
+    expect(estimateDemoAbv({ ...rumCola, amounts: [50, 0] })).toBeUndefined();
+    expect(
+      estimateDemoAbv({ ...rumCola, ingredients: ["rum", "unknown"] }),
+    ).toBeUndefined();
+    expect(
+      demoRecipes.every((recipe) => (estimateDemoAbv(recipe) ?? 0) < 20),
+    ).toBe(true);
+    expect(rumCola.amounts).toEqual([30, 120]);
+    const zh = renderToStaticMarkup(
+      <CatalogPage mode="menu" language="zh" stock={{}} />,
+    );
+    expect(zh).not.toContain("攒劲");
+    expect(zh).not.toContain("含酒精");
+  });
+  it("enforces missing-order rules; scheduled can explicitly preorder unavailable recipes", () => {
+    expect(recipeCanOrder(100)).toBe(true);
+    expect(recipeCanOrder(75)).toBe(true);
+    expect(recipeCanOrder(0)).toBe(false);
+    expect(recipeCanOrder(0, true)).toBe(true);
+    expect(recipeCanOrder(NaN, true)).toBe(false);
+    const enabled = vi.fn(() => null);
+    const html = renderToStaticMarkup(
+      <CatalogPage
+        mode="menu"
+        language="en"
+        stock={{ rum: "full", cola: "full" }}
+        onOrder={enabled}
+      />,
+    );
+    const preorder = renderToStaticMarkup(
+      <CatalogPage
+        mode="menu"
+        language="en"
+        stock={{}}
+        onOrder={enabled}
+        allowMissingOrder
+      />,
+    );
+    const orderButton = (text: string, label: string) =>
+      [...text.matchAll(/<button[^>]*>/g)]
+        .map((x) => x[0])
+        .find((tag) => tag.includes(label));
+    expect(orderButton(html, "Order · Rum &amp; cola")).not.toContain(
+      "disabled",
+    );
+    expect(orderButton(html, "Order · Gin &amp; tonic")).toContain("disabled");
+    expect(orderButton(preorder, "Preorder · Gin &amp; tonic")).not.toContain(
+      "disabled",
+    );
+    expect(enabled).not.toHaveBeenCalled();
+  });
+  it("stores bounded, deduplicated memory history and renders previously revealed mixes", () => {
+    let rows: readonly DiyHistoryEntry[] = [];
+    expect(appendDiyHistory(rows, [], {})).toBe(rows);
+    expect(appendDiyHistory(rows, ["invalid"], {})).toBe(rows);
+    for (let i = 0; i < 24; i++)
+      rows = appendDiyHistory(rows, ["rum", "cola", "rum"], {});
+    expect(rows.length).toBe(20);
+    expect(rows[0]).toMatchObject({
+      id: 24,
+      kind: "exact",
+      ingredientIds: ["rum", "cola"],
+      recipeIds: ["rum-cola"],
+    });
+    expect(rows[19]?.id).toBe(5);
+    rows = appendDiyHistory(rows, ["ice"], {});
+    expect(rows[0]).toMatchObject({ kind: "unknown", recipeIds: [] });
+    const html = renderToStaticMarkup(
+      <CatalogPage mode="mix" language="en" stock={{}} history={rows} />,
+    );
+    expect(html).toContain("Mix history");
+    expect(html).toContain("Mystery mix");
+    expect(html).toContain("Rum &amp; cola");
+  });
 });

@@ -65,7 +65,9 @@ export function AdminStock({
     <div className={shell.shell} lang={zh ? "zh-CN" : "en"}>
       <div className={shell.frame}>
         <header className={shell.header}>
-          <span className={shell.brand}>Homebar DIY</span>
+          <a className={shell.brand} href="./#/shelf">
+            {t("‹ 返回酒架", "‹ Back to shelf")}
+          </a>
           <button className={shell.languageButton} onClick={() => setZh(!zh)}>
             {zh ? "EN" : "中文"}
           </button>

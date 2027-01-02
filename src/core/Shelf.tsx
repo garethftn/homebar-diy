@@ -80,14 +80,6 @@ export function ShelfView({
         {headingAction}
       </div>
       {notice}
-      <div className={styles.summary}>
-        {stockStates.map((status) => (
-          <div key={status}>
-            <strong>{rows.filter((r) => r.status === status).length}</strong>
-            <span>{labels[status]}</span>
-          </div>
-        ))}
-      </div>
       <label className={styles.search}>
         {t("搜索原料或品牌", "Search ingredient or brand")}
         <input
@@ -184,11 +176,13 @@ export function ShelfPage({
   ingredients,
   stock,
   onStockChange,
+  ownerEntry,
 }: {
   language: ShelfLanguage;
   ingredients: readonly ShelfIngredient[];
   stock: ShelfStock;
   onStockChange?: (id: string, status: StockStatus) => void;
+  ownerEntry?: string;
 }) {
   const [demoEditing, setDemoEditing] = useState(false);
   const zh = language === "zh";
@@ -202,6 +196,13 @@ export function ShelfPage({
         ...(i.category ? { category: i.category } : {}),
         status: stock[i.id] ?? "out",
       }))}
+      headingAction={
+        ownerEntry && (
+          <a className={styles.ownerEntry} href={ownerEntry}>
+            {zh ? "管理员" : "Owner"}
+          </a>
+        )
+      }
       notice={
         <p className={styles.notice}>
           {zh

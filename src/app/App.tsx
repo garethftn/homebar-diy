@@ -2,11 +2,17 @@ import { useEffect, useState } from "react";
 import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { AssetTemplate, type AssetKind } from "./AssetTemplate";
 import styles from "./App.module.css";
-import { CatalogPage } from "../core/CatalogPage";
+import { CatalogPage, type DiyHistoryEntry } from "../core/CatalogPage";
 import { demoIngredients, demoRecipes, type DemoStock } from "../core/catalog";
 import { ShelfPage } from "../core/Shelf";
 import { SessionPage } from "../core/SessionPage";
-import { newParty } from "../core/session";
+import {
+  newParty,
+  demoGuestId,
+  transitionParty,
+  type DemoError,
+} from "../core/session";
+import { configuredOwnerEntry } from "./owner-entry";
 
 type Language = "en" | "zh";
 type Localized = Readonly<Record<Language, string>>;
@@ -88,7 +94,7 @@ const pages = {
 
 const quickTools = [
   { page: pages.shelf, asset: "bottle" },
-  { page: pages.taste, asset: "ingredient" },
+  { page: pages.orders, asset: "ingredient" },
   { page: pages.mix, asset: "shaker" },
 ] as const;
 
@@ -242,7 +248,42 @@ export function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
     ),
   );
   const [party, setParty] = useState(newParty);
+  const [diyHistory, setDiyHistory] = useState<readonly DiyHistoryEntry[]>([]);
+  const ownerEntry = configuredOwnerEntry();
   const english = language === "en";
+  function placeDemoOrder(recipeId: string): string | null {
+    const result = transitionParty(
+      party,
+      { type: "order", actor: "guest", memberId: demoGuestId, recipeId },
+      demoRecipes,
+      stock,
+    );
+    if (result.ok) {
+      setParty(result.party);
+      return null;
+    }
+    const errors: Record<DemoError, [string, string]> = {
+      state: [
+        "请先在点单页创建或开启演示聚会。",
+        "Start a demo gathering on the Orders page first.",
+      ],
+      membership: [
+        "请先在点单页加入演示聚会。",
+        "Join the demo gathering on the Orders page first.",
+      ],
+      quota: ["已达到演示杯数上限。", "Demo quota reached."],
+      unavailable: ["原料不足，暂时无法下单。", "Ingredients unavailable."],
+      permission: [
+        "当前演示身份无权下单。",
+        "Demo role cannot place this order.",
+      ],
+      recipe: ["未找到有效配方。", "Recipe not found."],
+      name: ["参加者信息无效。", "Invalid participant."],
+      order: ["未找到订单。", "Order not found."],
+      reason: ["操作信息无效。", "Invalid operation."],
+    };
+    return errors[result.error][english ? 1 : 0];
+  }
 
   useEffect(() => {
     document.documentElement.lang = english ? "en" : "zh-CN";
@@ -297,6 +338,7 @@ export function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
                       language={language}
                       ingredients={demoIngredients}
                       stock={stock}
+                      {...(ownerEntry ? { ownerEntry } : {})}
                       onStockChange={(id, value) =>
                         setStock((previous) => ({ ...previous, [id]: value }))
                       }
@@ -314,6 +356,10 @@ export function App({ initialLanguage }: { initialLanguage?: Language } = {}) {
                             : "taste"
                       }
                       stock={stock}
+                      onOrder={placeDemoOrder}
+                      allowMissingOrder={party.phase === "scheduled"}
+                      history={diyHistory}
+                      onHistoryChange={setDiyHistory}
                     />
                   ) : page.path === "/orders" ? (
                     <SessionPage

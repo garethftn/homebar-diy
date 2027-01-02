@@ -111,7 +111,17 @@ export function transitionParty(
       if (command.type === "publish" && party.phase === "draft")
         return changed({ ...party, phase: "scheduled" });
       if (command.type === "open" && party.phase === "scheduled")
-        return changed({ ...party, phase: "open" });
+        return changed({
+          ...party,
+          phase: "open",
+          orders: party.orders.map((o) =>
+            o.phase === "reserved" &&
+            available(o.recipe, stock) &&
+            party.members.some((m) => m.id === o.memberId)
+              ? { ...o, phase: "accepted" }
+              : o,
+          ),
+        });
       if (command.type === "close" && party.phase === "open")
         return changed({
           ...party,
@@ -199,22 +209,19 @@ export function transitionParty(
           });
         }
         case "activate":
-          if (owner) return deny("permission");
-          if (party.phase === "open" && order.phase === "pending")
-            return changed(party);
-          if (party.phase !== "open" || order.phase !== "reserved")
-            return deny("state");
-          if (!party.members.some((m) => m.id === order.memberId))
-            return deny("membership");
-          if (!available(order.recipe, stock)) return deny("unavailable");
-          return replaceOrder(party, { ...order, phase: "pending" });
+          // Retained as an explicitly rejected legacy command. Preorders enter
+          // accepted at opening when craftable, otherwise only host accepts.
+          return deny("permission");
         case "accept":
           if (!owner) return deny("permission");
           if (
-            !["open", "closed"].includes(party.phase) ||
-            order.phase !== "pending"
+            (order.phase !== "pending" ||
+              !["open", "closed"].includes(party.phase)) &&
+            (order.phase !== "reserved" || party.phase !== "open")
           )
             return deny("state");
+          if (!party.members.some((m) => m.id === order.memberId))
+            return deny("membership");
           if (!available(order.recipe, stock)) return deny("unavailable");
           return replaceOrder(party, { ...order, phase: "accepted" });
         case "complete":
